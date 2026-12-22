@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BRU QC Rush: ภารกิจผู้คุมงานตรวจรับห้องน้ำ</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #facc15;
+      --accent-dark: #eab308;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #ea580c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .screen {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= START SCREEN ================= */
+    #start-screen {
+      background: linear-gradient(160deg, #1e3a8a 0%, #1d4ed8 55%, #0ea5e9 100%);
+      color: #fff;
+      padding: 20px;
+      justify-content: space-between;
+    }
+
+    .top-bar-start {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-bru {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-admin-open {
+      background: rgba(15, 23, 42, 0.45);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.5);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hero-box {
+      text-align: center;
+      margin: 18px 0;
+    }
+
+    .hero-icon {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-box h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-box h2 {
+      margin: 6px 0 10px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #fef08a;
+    }
+
+    .hero-box p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #1e293b;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-dark);
+      transition: transform 0.1s;
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.5;
+      margin-top: 16px;
+    }
+
+    /* ================= GAME SCREEN ================= */
+    #game-screen {
+      background: var(--bg);
+      padding-bottom: 150px;
+    }
+
+    .game-header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 10px 12px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-row-1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .student-tag {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58%;
+    }
+
+    .btn-boq {
+      background: #fef08a;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: #dbeafe;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #facc15;
+      transition: width 0.3s ease;
+    }
+
+    .btn-finish-game {
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Active Focus Banner */
+    .active-focus-banner {
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      color: #1e293b;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .focus-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .focus-zone {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #9a3412;
+    }
+
+    .focus-tool-chip {
+      background: #1e3a8a;
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .focus-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    /* Zone Tabs */
+    .zone-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 12px 6px;
+      background: #1e40af;
+      scrollbar-width: none;
+    }
+
+    .zone-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .zone-tab {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .zone-tab.active {
+      background: #fff;
+      color: #1e3a8a;
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
+    }
+
+    /* Main Content Area */
+    .zone-content {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inspect-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .inspect-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .inspect-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .inspect-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+
+    .btn-action {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-action.yellow {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-action.green {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-action.red {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-action.outline {
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row .btn-action {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px;
+    }
+
+    /* Tile Grid */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tile-cell {
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    .tile-cell.pattern {
+      background: repeating-linear-gradient(
+        45deg,
+        #dbeafe,
+        #dbeafe 6px,
+        #ffedd5 6px,
+        #ffedd5 12px
+      );
+    }
+
+    .tile-cell.marked-x {
+      border-color: var(--danger);
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .tile-cell.marked-x::after {
+      content: "✕";
+      position: absolute;
+      font-size: 32px;
+      font-weight: 900;
+      color: rgba(220, 38, 38, 0.85);
+    }
+
+    .tile-cell.checked-ok {
+      border-color: var(--success);
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    /* Item Grid (Fixtures, Electrical) */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .item-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-box.found-defect {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .item-box.checked-pass {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .item-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .item-box-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Sticky Feedback Banner (Fixed neatly inside mobile frame) */
+    #sticky-feedback {
+      position: fixed;
+      bottom: 74px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: 456px;
+      margin: 0 auto;
+      z-index: 60;
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #fff;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    #sticky-feedback.ok {
+      background: #15803d;
+      border: 2px solid #86efac;
+    }
+
+    #sticky-feedback.defect {
+      background: #b91c1c;
+      border: 2px solid #fca5a5;
+    }
+
+    #sticky-feedback.info {
+      background: #1d4ed8;
+      border: 2px solid #93c5fd;
+    }
+
+    .fb-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .fb-text {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .fb-close {
+      background: rgba(255, 255, 255, 0.22);
+      border: none;
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Tool Bar */
+    .bottom-toolbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-top: 1.5px solid #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 5px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .tool-btn span.t-icon {
+      font-size: 19px;
+    }
+
+    .tool-btn.active {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #0f172a;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35);
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .boq-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .boq-table th, .boq-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 8px;
+      text-align: left;
+    }
+
+    .boq-table th {
+      background: #1e3a8a;
+      color: #fff;
+    }
+
+    /* ================= END SCREEN (REPORT CARD) ================= */
+    #end-screen {
+      background: #0f172a;
+      padding: 16px;
+      color: var(--text);
+    }
+
+    .report-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      border: 3px solid #1d4ed8;
+    }
+
+    .report-header {
+      text-align: center;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .report-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #1e3a8a;
+      font-weight: 900;
+    }
+
+    .report-meta {
+      font-size: 12.5px;
+      color: #334155;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .grade-strip {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 8px;
+      margin: 12px 0;
+    }
+
+    .grade-letter {
+      font-size: 28px;
+      font-weight: 900;
+      color: #94a3b8;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .grade-letter.earned-a {
+      color: #15803d;
+      border: 5px solid #16a34a;
+      background: #dcfce7;
+      transform: scale(1.15);
+    }
+
+    .grade-letter.earned-fail {
+      color: #b91c1c;
+      border: 5px solid #dc2626;
+      background: #fee2e2;
+      transform: scale(1.15);
+    }
+
+    .grade-status {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      padding: 8px;
+      border-radius: 12px;
+    }
+
+    .grade-status.win {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .grade-status.lose {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .summary-box .num {
+      font-size: 18px;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+
+    .summary-box .lbl {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .punch-section {
+      margin-bottom: 12px;
+    }
+
+    .punch-section h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .tag-chip.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-chip.miss {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .screenshot-hint {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #fef9c3;
+      padding: 7px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* ================= ADMIN SCREEN ================= */
+    #admin-screen {
+      background: #f8fafc;
+      padding: 16px;
+    }
+
+    .admin-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ==================== START SCREEN ==================== -->
+    <section id="start-screen" class="screen">
+      <div class="top-bar-start">
+        <div class="badge-bru">BRU SIMULATION</div>
+        <button class="btn-admin-open" onclick="openAdminPrompt()">โหมดอาจารย์ (Admin)</button>
+      </div>
+
+      <div class="hero-box">
+        <div class="hero-icon">📋</div>
+        <h1>BRU QC Rush</h1>
+        <h2>ภารกิจผู้คุมงานตรวจรับห้องน้ำ</h2>
+        <p>สุ่มจุดบกพร่องใหม่ทุกครั้ง 5–7 จุด! เล่นผ่านมือถือ<br>เก็บหัวข้อสำคัญให้แม่นเพื่อคว้าเกรด A</p>
+      </div>
+
+      <div class="login-card">
+        <div class="form-group">
+          <label for="student-name">ชื่อ-นามสกุล นักศึกษา *</label>
+          <input type="text" id="student-name" placeholder="เช่น นายสมชาย ใจดี" />
+        </div>
+        <div class="form-group">
+          <label for="student-id">รหัสนักศึกษา / กลุ่ม (ไม่บังคับ)</label>
+          <input type="text" id="student-id" placeholder="เช่น 67xxxxxxx หรือ กลุ่ม 1" />
+        </div>
+        <button class="btn-primary" onclick="startGame()">เริ่มตรวจรับงาน</button>
+      </div>
+
+      <div class="footer-credit">
+        พัฒนาโดย <strong>อาจารย์ วิสาข์ แฝงเวียง</strong><br>
+        สาขาวิชาเทคโนโลยีสถาปัตยกรรม มหาวิทยาลัยราชภัฏบุรีรัมย์ • พ.ศ. 2569
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="game-screen" class="screen hidden">
+      <header class="game-header">
+        <div class="header-row-1">
+          <div class="student-tag" id="header-student">ผู้คุมงาน: -</div>
+          <button class="btn-boq" onclick="openBoqModal()">ดูแบบ/สเปก (BOQ)</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-pill">⏱ <span id="timer-display">10:00</span></div>
+          <div class="stat-pill">⭐ <span id="score-display">0</span></div>
+          <div class="stat-pill" id="hearts-display">❤️❤️❤️</div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>ตรวจพบจุดบกพร่องแล้ว</span>
+              <span id="defect-progress-text">0 / 0</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="defect-progress-bar"></div>
+            </div>
+          </div>
+          <button class="btn-finish-game" onclick="finishGame()">ส่งงาน / สรุปผล</button>
+        </div>
+
+        <div class="active-focus-banner">
+          <div class="focus-top">
+            <div class="focus-zone" id="focus-zone-text">โซน: 1. กระเบื้อง & ผนัง</div>
+            <div class="focus-tool-chip" id="focus-tool-text">เครื่องมือ: เคาะ</div>
+          </div>
+          <div class="focus-desc" id="focus-desc-text">
+            กำลังตรวจ: แตะเคาะกระเบื้องฟังเสียงทึบ/กลวง แล้วมาร์ค X จุดที่เป็นโพรง และวัดความสูง 2.00 ม.
+          </div>
+        </div>
+      </header>
+
+      <nav class="zone-tabs" id="zone-tabs">
+        <button class="zone-tab active" data-zone="1" onclick="switchZone(1)">1. กระเบื้อง & ผนัง</button>
+        <button class="zone-tab" data-zone="2" onclick="switchZone(2)">2. ทาสี, กระจก & ฝ้า</button>
+        <button class="zone-tab" data-zone="3" onclick="switchZone(3)">3. ประตู & เคาน์เตอร์</button>
+        <button class="zone-tab" data-zone="4" onclick="switchZone(4)">4. ไฟฟ้า & พัดลม</button>
+        <button class="zone-tab" data-zone="5" onclick="switchZone(5)">5. สุขภัณฑ์ & สเปก</button>
+      </nav>
+
+      <main class="zone-content" id="zone-content"></main>
+
+      <!-- Sticky Feedback Banner -->
+      <div id="sticky-feedback" class="hidden info">
+        <div class="fb-icon" id="fb-icon">ℹ️</div>
+        <div class="fb-text" id="fb-text">พร้อมตรวจงาน</div>
+        <button class="fb-close" onclick="hideFeedback()">✕</button>
+      </div>
+
+      <!-- Bottom Toolbar -->
+      <div class="bottom-toolbar">
+        <button class="tool-btn active" data-tool="tap" onclick="selectTool('tap')">
+          <span class="t-icon">🔨</span><span>เคาะ</span>
+        </button>
+        <button class="tool-btn" data-tool="mark" onclick="selectTool('mark')">
+          <span class="t-icon">❌</span><span>มาร์ค X</span>
+        </button>
+        <button class="tool-btn" data-tool="light" onclick="selectTool('light')">
+          <span class="t-icon">🔦</span><span>ไฟฉาย</span>
+        </button>
+        <button class="tool-btn" data-tool="tape" onclick="selectTool('tape')">
+          <span class="t-icon">📏</span><span>ตลับเมตร</span>
+        </button>
+        <button class="tool-btn" data-tool="switch" onclick="selectTool('switch')">
+          <span class="t-icon">💡</span><span>สวิตช์</span>
+        </button>
+        <button class="tool-btn" data-tool="water" onclick="selectTool('water')">
+          <span class="t-icon">🚰</span><span>น้ำ/สเปก</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== END SCREEN ==================== -->
+    <section id="end-screen" class="screen hidden">
+      <div class="report-card">
+        <div class="report-header">
+          <h2>ใบรายงานผลการตรวจรับงาน</h2>
+          <div class="report-meta" id="report-meta"></div>
+        </div>
+
+        <div class="grade-strip" id="grade-strip">
+          <div class="grade-letter" data-g="A">A</div>
+          <div class="grade-letter" data-g="B">B</div>
+          <div class="grade-letter" data-g="C">C</div>
+          <div class="grade-letter" data-g="D">D</div>
+          <div class="grade-letter" data-g="F">F</div>
+        </div>
+
+        <div class="grade-status" id="grade-status">-</div>
+
+        <div class="summary-grid">
+          <div class="summary-box">
+            <div class="num" id="sum-score">0</div>
+            <div class="lbl">คะแนนรวม</div>
+          </div>
+          <div class="summary-box">
+            <div class="num" id="sum-found">0/0</div>
+            <div class="lbl">ตรวจพบ</div>
+          </div>
+          <div class="summary-box">
+            <div class="num" id="sum-time">00:00</div>
+            <div class="lbl">เวลาที่ใช้</div>
+          </div>
+        </div>
+
+        <div class="punch-section">
+          <h4 style="color:#15803d;">✅ ประเด็นที่ตรวจพบ (จำให้แม่น!)</h4>
+          <div class="tag-list" id="found-tags"></div>
+        </div>
+
+        <div class="punch-section">
+          <h4 style="color:#b91c1c;">❌ ประเด็นที่หลุดรอด / พลาดไป</h4>
+          <div class="tag-list" id="missed-tags"></div>
+        </div>
+
+        <div class="screenshot-hint">
+          📸 กรุณาแคปหน้าจอนี้ส่งให้อาจารย์เพื่อบันทึกคะแนน
+        </div>
+
+        <button class="btn-primary" onclick="restartGame()">เล่นใหม่อีกรอบ (สุ่มโจทย์ใหม่)</button>
+        <div style="text-align:center; font-size:11px; color:#64748b; margin-top:10px;">
+          พัฒนาโดย อาจารย์ วิสาข์ แฝงเวียง • มหาวิทยาลัยราชภัฏบุรีรัมย์ • พ.ศ. 2569
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN SCREEN ==================== -->
+    <section id="admin-screen" class="screen hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:19px; color:#1e3a8a;">โหมดอาจารย์ (Admin)</h2>
+        <button class="btn-action outline" onclick="closeAdmin()">กลับหน้าแรก</button>
+      </div>
+
+      <div class="admin-card">
+        <h3 style="margin:0 0 10px; font-size:15px;">เพิ่มโจทย์ปัญหาเพิ่มเติม</h3>
+        <div class="form-group">
+          <label>เลือกโซน</label>
+          <select id="admin-zone">
+            <option value="1">1. กระเบื้อง & ผนัง</option>
+            <option value="2">2. ทาสี, กระจก & ฝ้า</option>
+            <option value="3">3. ประตู & เคาน์เตอร์</option>
+            <option value="4">4. ไฟฟ้า & พัดลม</option>
+            <option value="5">5. สุขภัณฑ์ & สเปก</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>หัวข้อสั้นๆ (Tag เช่น พัดลมติดเบี้ยว)</label>
+          <input type="text" id="admin-tag" placeholder="ใส่หัวข้อปัญหา" />
+        </div>
+        <div class="form-group">
+          <label>คำอธิบายเมื่อตรวจพบ</label>
+          <textarea id="admin-desc" rows="2" placeholder="อธิบายสิ่งที่พบหน้างาน"></textarea>
+        </div>
+        <button class="btn-action green" style="width:100%;" onclick="addCustomDefect()">+ บันทึกโจทย์ใหม่</button>
+      </div>
+
+      <div class="admin-card">
+        <h3 style="margin:0 0 8px; font-size:15px;">รายการโจทย์ที่อาจารย์เพิ่มไว้</h3>
+        <div id="admin-custom-list" style="font-size:13px; color:#475569;">ยังไม่มีโจทย์เพิ่มเติม</div>
+      </div>
+    </section>
+
+    <!-- ==================== BOQ / SPEC MODAL ==================== -->
+    <div id="boq-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>แบบอ้างอิง & ใบขออนุมัติวัสดุ (BOQ)</h3>
+          <button class="btn-action outline" style="padding:4px 10px;" onclick="closeBoqModal()">ปิด</button>
+        </div>
+        <table class="boq-table">
+          <thead>
+            <tr>
+              <th>รายการ</th>
+              <th>จำนวน</th>
+              <th>สเปกตามแบบ / ขออนุมัติ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ชักโครก</td><td>3 ชุด</td><td>2 ปุ่มกดประหยัดน้ำ, ฝา Soft Close</td></tr>
+            <tr><td>โถปัสสาวะชาย</td><td>2 ชุด</td><td>ฟลัชวาล์วครบชุด</td></tr>
+            <tr><td>อ่างล้างหน้า & ก๊อก</td><td>3 ชุด</td><td>ก๊อกก้านปัด ขันยึดแน่น ระบายน้ำดี</td></tr>
+            <tr><td>กระจกเงา</td><td>3 บาน</td><td>เท่าจำนวนอ่าง • 0.60×1.00 ม. เจียรปลี</td></tr>
+            <tr><td>พัดลมโคจรเพดาน</td><td>2 ตัว</td><td>ส่ายได้ ปรับได้ 3 ระดับ</td></tr>
+            <tr><td>ดวงโคมไฟ</td><td>4 ชุด</td><td>ขนาด 12W ตามแบบ</td></tr>
+            <tr><td>ปลั๊กไฟ / สวิตช์</td><td>2 จุด</td><td>ยึดแน่น ปลอดภัย</td></tr>
+            <tr><td>ผนังกระเบื้อง</td><td>-</td><td>ความสูงตามแบบ 2.00 ม.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== CONTRACTOR EXCUSE MODAL ==================== -->
+    <div id="excuse-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div style="text-align:center; font-size:40px; margin-bottom:6px;">👷‍♂️</div>
+        <h3 style="margin:0 0 6px; text-align:center; color:#9a3412;">ช่างหน้างานทักท้วง!</h3>
+        <p id="excuse-text" style="text-align:center; font-size:14px; font-weight:600; color:#1e293b; background:#fff7ed; padding:12px; border-radius:12px; border:1px solid #fdba74;"></p>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn-action red" onclick="resolveExcuse(true)">สั่งแก้ไข (Reject)</button>
+          <button class="btn-action outline" onclick="resolveExcuse(false)">ปล่อยผ่าน (Accept)</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ============== SOUND SYNTHESIS (Web Audio API) ============== */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTileSound(isHollow) {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isHollow ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isHollow ? 240 : 620, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isHollow ? 95 : 220, ctx.currentTime + (isHollow ? 0.14 : 0.05));
+        gain.gain.setValueAtTime(isHollow ? 0.45 : 0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (isHollow ? 0.16 : 0.06));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (isHollow ? 0.18 : 0.07));
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration = 0.12) {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    /* ============== GAME DATA & DEFECT POOL ============== */
+    const ZONE_META = {
+      1: { name: "1. กระเบื้อง & ผนัง", defaultTool: "tap", desc: "แตะเคาะกระเบื้องฟังเสียงทึบ/กลวง แล้วมาร์ค X จุดที่เป็นโพรง และวัดความสูง 2.00 ม." },
+      2: { name: "2. ทาสี, กระจก & ฝ้า", defaultTool: "light", desc: "ส่องไฟฉายหาสีด่าง/คราบกระจก และวัดขนาดกระจก 0.60×1.00 ม. ขอบเจียรปลี" },
+      3: { name: "3. ประตู & เคาน์เตอร์", defaultTool: "tape", desc: "ทดสอบเปิด-ปิด ล็อคกลอนประตู และวัดขนาดเคาน์เตอร์อ่างล้างหน้าเทียบแบบ" },
+      4: { name: "4. ไฟฟ้า & พัดลม", defaultTool: "switch", desc: "สับสวิตช์เช็กโคมไฟ (12W), พัดลมส่าย 3 ระดับ และนับจำนวนปลั๊กไฟให้ครบตามแบบ" },
+      5: { name: "5. สุขภัณฑ์ & สเปก", defaultTool: "water", desc: "เปิดก๊อกขังน้ำเช็กระบาย, กดชักโครก/สายฉีดทุกจุด และเทียบสเปกใบขออนุมัติ" }
+    };
+
+    const TOOL_NAMES = {
+      tap: "ไม้เคาะ",
+      mark: "ปากกา X",
+      light: "ไฟฉาย",
+      tape: "ตลับเมตร",
+      switch: "สวิตช์ไฟ",
+      water: "ทดสอบน้ำ/สเปก"
+    };
+
+    const BASE_DEFECT_POOL = [
+      { id: "tile_hollow", zone: 1, tag: "กระเบื้องกลวง (โพรง)", desc: "พบกระเบื้องผนังปูนกาวไม่เต็ม เสียงกลวงโปร่ง ต้องรื้อติดใหม่" },
+      { id: "tile_height", zone: 1, tag: "ความสูงกระเบื้องไม่ตรงแบบ (2.00 ม.)", desc: "วัดจริงได้ 1.85 ม. ต่ำกว่าแบบที่ระบุ 2.00 ม." },
+      { id: "paint_stain", zone: 2, tag: "สีด่าง/รอยเปื้อนขอบ", desc: "ส่องไฟฉายพบคราบสีไม่สม่ำเสมอและรอยแปรงบริเวณขอบผนัง" },
+      { id: "mirror_dirty", zone: 2, tag: "กระจกไม่สะอาด", desc: "พบคราบปูนและฝุ่นเกาะบนกระจก ยังไม่เช็ดทำความสะอาด" },
+      { id: "mirror_size", zone: 2, tag: "ขนาด/ขอบกระจกผิดแบบ (0.60×1.00 ม. เจียรปลี)", desc: "วัดได้ 0.50×0.90 ม. และเป็นขอบตัดตรง ไม่ได้เจียรปลีตามแบบ" },
+      { id: "door_lock", zone: 3, tag: "กลอนประตูล็อคไม่สนิท", desc: "บานประตูเปิด-ปิดติดขัด และกลอนล็อคไม่เข้าเบ้า" },
+      { id: "counter_size", zone: 3, tag: "ขนาดเคาน์เตอร์ไม่ตรงแบบ", desc: "ความกว้างและความสูงเคาน์เตอร์อ่างล้างหน้าคลาดเคลื่อนจากแบบ" },
+      { id: "lamp_watt", zone: 4, tag: "ดวงโคมผิดสเปก (พบ 8W แทน 12W)", desc: "ในแบบระบุโคมไฟ 12W แต่หน้างานติดตั้งขนาด 8W มาให้" },
+      { id: "fan_speed", zone: 4, tag: "พัดลมส่าย/ปรับ 3 ระดับไม่ได้", desc: "พัดลมโคจรปรับเบอร์ 2-3 ไม่ทำงาน และไม่ส่าย" },
+      { id: "faucet_loose", zone: 5, tag: "ก๊อกน้ำอ่างล้างหน้าหมุนได้ ไม่แน่น", desc: "ฐานก๊อกน้ำขันยึดไม่แน่น สามารถหมุนโยกได้" },
+      { id: "toilet_clog", zone: 5, tag: "ชักโครกกดไม่ลง (ส้วมเต็ม)", desc: "ทดสอบกดน้ำพบชักโครกบางห้องระบายไม่ลง เนื่องจากส้วมเต็ม/ท่อตัน" },
+      { id: "sink_drain", zone: 5, tag: "อ่างล้างหน้าระบายน้ำช้า", desc: "ขังน้ำทดสอบในอ่างแล้วพบว่าน้ำระบายออกช้าผิดปกติ" },
+      { id: "spec_toilet", zone: 5, tag: "ผิดสเปกชักโครก/ฝา Soft Close", desc: "ใบอนุมัติระบุ 2 ปุ่มกดประหยัดน้ำ และฝา Soft Close แต่หน้างานไม่ใช่" }
+    ];
+
+    let state = {
+      studentName: "",
+      studentId: "",
+      score: 0,
+      hearts: 3,
+      timeLeft: 600,
+      timerId: null,
+      currentZone: 1,
+      currentTool: "tap",
+      activeDefects: [],
+      foundDefects: new Set(),
+      checkedOk: new Set(),
+      hollowTileIndex: 5,
+      pendingExcuse: null,
+      customDefects: JSON.parse(localStorage.getItem("bru_custom_defects") || "[]")
+    };
+
+    /* ============== NAVIGATION ============== */
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.add("hidden"));
+      document.getElementById(screenId).classList.remove("hidden");
+    }
+
+    function startGame() {
+      const nameInput = document.getElementById("student-name").value.trim();
+      if (!nameInput) {
+        alert("กรุณากรอกชื่อ-นามสกุล นักศึกษาก่อนเริ่มตรวจรับงานครับ");
+        return;
+      }
+      state.studentName = nameInput;
+      state.studentId = document.getElementById("student-id").value.trim();
+      state.score = 0;
+      state.hearts = 3;
+      state.timeLeft = 600;
+      state.currentZone = 1;
+      state.currentTool = "tap";
+      state.foundDefects = new Set();
+      state.checkedOk = new Set();
+      state.hollowTileIndex = Math.floor(Math.random() * 8);
+
+      // Randomize 6 defects from pool + custom defects
+      const pool = [...BASE_DEFECT_POOL, ...state.customDefects];
+      const shuffled = pool.sort(() => 0.5 - Math.random());
+      const count = Math.min(6, pool.length);
+      state.activeDefects = shuffled.slice(0, count);
+
+      document.getElementById("header-student").textContent = "ผู้คุมงาน: " + state.studentName;
+      hideFeedback();
+      updateHUD();
+      showScreen("game-screen");
+      switchZone(1);
+
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        updateTimerUI();
+        if (state.timeLeft <= 0) finishGame();
+      }, 1000);
+    }
+
+    function restartGame() {
+      showScreen("start-screen");
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(state.timeLeft / 60)).padStart(2, "0");
+      const s = String(state.timeLeft % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${m}:${s}`;
+    }
+
+    function updateHUD() {
+      document.getElementById("score-display").textContent = state.score;
+      document.getElementById("hearts-display").textContent = "❤️".repeat(Math.max(0, state.hearts)) + "🖤".repeat(Math.max(0, 3 - state.hearts));
+      const found = state.foundDefects.size;
+      const total = state.activeDefects.length;
+      document.getElementById("defect-progress-text").textContent = `${found} / ${total}`;
+      document.getElementById("defect-progress-bar").style.width = total > 0 ? `${(found / total) * 100}%` : "0%";
+      updateTimerUI();
+      updateFocusBanner();
+    }
+
+    function updateFocusBanner() {
+      const meta = ZONE_META[state.currentZone];
+      document.getElementById("focus-zone-text").textContent = "โซน: " + meta.name;
+      document.getElementById("focus-tool-text").textContent = "เครื่องมือ: " + TOOL_NAMES[state.currentTool];
+      document.getElementById("focus-desc-text").textContent = "กำลังตรวจ: " + meta.desc;
+    }
+
+    function showFeedback(text, type = "info") {
+      const box = document.getElementById("sticky-feedback");
+      box.className = type;
+      document.getElementById("fb-icon").textContent = type === "ok" ? "✅" : (type === "defect" ? "🚨" : "ℹ️");
+      document.getElementById("fb-text").textContent = text;
+      box.classList.remove("hidden");
+    }
+
+    function hideFeedback() {
+      document.getElementById("sticky-feedback").classList.add("hidden");
+    }
+
+    function selectTool(tool) {
+      state.currentTool = tool;
+      document.querySelectorAll(".tool-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tool === tool);
+      });
+      updateFocusBanner();
+    }
+
+    function switchZone(zone) {
+      state.currentZone = zone;
+      document.querySelectorAll(".zone-tab").forEach(tab => {
+        tab.classList.toggle("active", Number(tab.dataset.zone) === zone);
+      });
+      selectTool(ZONE_META[zone].defaultTool);
+      renderZoneContent();
+    }
+
+    function hasDefect(id) {
+      return state.activeDefects.some(d => d.id === id);
+    }
+
+    function triggerDefect(id, withExcuse = false, excuseMsg = "") {
+      const defect = state.activeDefects.find(d => d.id === id);
+      if (!defect) return;
+      if (state.foundDefects.has(id)) {
+        showFeedback("จุดนี้คุณบันทึกเป็นจุดบกพร่องไปแล้ว: " + defect.tag, "info");
+        return;
+      }
+
+      if (withExcuse) {
+        state.pendingExcuse = { defect, excuseMsg };
+        document.getElementById("excuse-text").textContent = `"${excuseMsg}"`;
+        document.getElementById("excuse-modal").classList.remove("hidden");
+        return;
+      }
+
+      recordDefectFound(defect);
+    }
+
+    function resolveExcuse(rejectWork) {
+      document.getElementById("excuse-modal").classList.add("hidden");
+      if (!state.pendingExcuse) return;
+      const { defect } = state.pendingExcuse;
+      state.pendingExcuse = null;
+      if (rejectWork) {
+        recordDefectFound(defect);
+      } else {
+        state.hearts = Math.max(0, state.hearts - 1);
+        showFeedback(`ปล่อยผ่านผิดจุด! "${defect.tag}" ต้องสั่งแก้ไขก่อนส่งมอบ (เสียหัวใจ 1 ดวง)`, "defect");
+        playTone(180, 0.25);
+        updateHUD();
+        if (state.hearts <= 0) finishGame();
+      }
+    }
+
+    function recordDefectFound(defect) {
+      state.foundDefects.add(defect.id);
+      state.score += 100;
+      playTone(880, 0.14);
+      showFeedback(`ตรวจพบจุดบกพร่อง! [${defect.tag}] ${defect.desc}`, "defect");
+      updateHUD();
+      renderZoneContent();
+    }
+
+    function markPass(key, msg) {
+      if (!state.checkedOk.has(key)) {
+        state.checkedOk.add(key);
+        state.score += 20;
+      }
+      playTone(540, 0.08);
+      showFeedback("ตรวจแล้ว: ผ่านเกณฑ์ปกติ — " + msg, "ok");
+      updateHUD();
+      renderZoneContent();
+    }
+
+    /* ============== RENDER ZONES ============== */
+    function renderZoneContent() {
+      const container = document.getElementById("zone-content");
+      let html = "";
+
+      if (state.currentZone === 1) {
+        let tiles = "";
+        for (let i = 0; i < 8; i++) {
+          const isPattern = i >= 4;
+          const isHollow = hasDefect("tile_hollow") && i === state.hollowTileIndex;
+          const cls = state.foundDefects.has("tile_hollow") && isHollow ? "marked-x" : (state.checkedOk.has("tile_" + i) ? "checked-ok" : "");
+          tiles += `<div class="tile-cell ${isPattern ? "pattern" : ""} ${cls}" onclick="tapTile(${i}, ${isHollow})">A${i + 1}</div>`;
+        }
+        html = `
+          <div class="inspect-card">
+            <div class="inspect-card-header">
+              <div>
+                <h4 class="inspect-title">🧱 เคาะกระเบื้องผนังฟังเสียง</h4>
+                <p class="inspect-sub">ใช้ "ไม้เคาะ" แตะฟังเสียง (ทึบ=ปกติ / กลวง=โพรง) แล้วสลับเป็น "มาร์ค X" กากบาทจุดผิด</p>
+              </div>
+            </div>
+            <div class="tile-grid">${tiles}</div>
+          </div>
+          <div class="inspect-card">
+            <div class="inspect-card-header">
+              <div>
+                <h4 class="inspect-title">📏 วัดความสูงผนังกระเบื้อง</h4>
+                <p class="inspect-sub">แบบระบุความสูง 2.00 เมตร</p>
+              </div>
+              <button class="btn-action yellow" onclick="checkSimple('tile_height', 'tape', 'ความสูงกระเบื้องได้ 2.00 ม. ตรงตามแบบ')">วัดความสูง</button>
+            </div>
+          </div>
+        `;
+      } else if (state.currentZone === 2) {
+        html = `
+          <div class="inspect-card">
+            <div class="inspect-card-header">
+              <div>
+                <h4 class="inspect-title">🎨 ตรวจสีผนัง & ฝ้าเพดาน</h4>
+                <p class="inspect-sub">ใช้ "ไฟฉาย" ส่องหาสีด่าง/รอยเปื้อนขอบ</p>
+              </div>
+              <button class="btn-action" onclick="checkSimple('paint_stain', 'light', 'สีผนังและฝ้าเรียบเนียนสม่ำเสมอ')">ส่องไฟฉาย</button>
+            </div>
+          </div>
+          <div class="inspect-card">
+            <div class="inspect-card-header">
+              <div>
+                <h4 class="inspect-title">🪞 กระจกเงา 3 บาน (เท่าอ่างล้างหน้า)</h4>
+                <p class="inspect-sub">แบบระบุ 0.60 × 1.00 ม. ขอบเจียรปลี</p>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn-action" onclick="checkSimple('mirror_dirty', 'light', 'กระจกใสสะอาด ไม่มีคราบปูน/ฝุ่น')">ส่องความสะอาด</button>
+              <button class="btn-action yellow" onclick="checkSimple('mirror_size', 'tape', 'ขนาด 0.60×1.00 ม. ขอบเจียรปลีครบตามแบบ')">วัดขนาด/เจียรปลี</button>
+            </div>
+          </div>
+        `;
+      } else if (state.currentZone === 3) {
+        html = `
+          <div class="inspect-card">
+            <div class="inspect-card-header">
+              <div>
+                <h4 class="inspect-title">🚪 ทดสอบประตู & กลอนล็อค</h4>
+                <p class="inspect-sub">ทดลองเปิด-ปิด และล็อคกลอนทุกบาน</p>
+              </div>
+              <button class="btn-action" onclick="checkSimple('door_lock', 'tape', 'ประตูเปิด-ปิดคล่อง กลอนล็อคสนิท')">ทดสอบประตู</button>
+            </div>
+          </div>
+          <div class="inspect-card">
+            <div class="inspect-card-header">
+              <div>
+                <h4 class="inspect-title">📏 วัดขนาดเคาน์เตอร์อ่างล้างหน้า</h4>
+                <p class="inspect-sub">ตรวจเทียบระยะกว้าง-ยาว-สูง ตามแบบ</p>
+              </div>
+              <button class="btn-action yellow" onclick="checkSimple('counter_size', 'tape', 'ขนาดเคาน์เตอร์ตรงตามแบบ')">วัดขนาด</button>
+            </div>
+          </div>
+        `;
+      } else if (state.currentZone === 4) {
+        html = `
+          <div class="inspect-card">
+            <h4 class="inspect-title">💡 โคมไฟ, พัดลมโคจร & ปลั๊กไฟ</h4>
+            <p class="inspect-sub">แบบระบุ: โคมไฟ 4 ชุด (12W), พัดลมส่าย 2 ตัว (ปรับ 3 ระดับ), ปลั๊ก/สวิตช์ 2 จุด</p>
+            <div class="item-grid">
+              <div class="item-box">
+                <div class="item-box-title">โคมไฟ 4 ชุด (12W)</div>
+                <div class="item-box-desc">สับสวิตช์ตรวจแสงและกำลังไฟ</div>
+                <button class="btn-action" onclick="checkSimple('lamp_watt', 'switch', 'โคมไฟติดครบ 4 ชุด ขนาด 12W ตรงตามแบบ')">ทดสอบโคมไฟ</button>
+              </div>
+              <div class="item-box">
+                <div class="item-box-title">พัดลมโคจร 2 ตัว</div>
+                <div class="item-box-desc">ตรวจการส่ายและปรับระดับ 1-2-3</div>
+                <button class="btn-action" onclick="checkSimple('fan_speed', 'switch', 'พัดลมส่ายได้ปกติ ปรับได้ครบ 3 ระดับ')">ทดสอบพัดลม</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.currentZone === 5) {
+        html = `
+          <div class="inspect-card">
+            <h4 class="inspect-title">🚰 อ่างล้างหน้า & ก๊อกน้ำ (3 ชุด)</h4>
+            <p class="inspect-sub">ขังน้ำทดสอบการระบาย + ตรวจความแน่นก๊อกน้ำก้านปัด</p>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn-action" onclick="checkSimple('faucet_loose', 'water', 'ก๊อกน้ำก้านปัดขันยึดแน่นไม่โยก', true, 'เดี๋ยวพอใช้ไปก็เข้าที่เองพี่ นิดเดียวเอง')">โยกเช็กก๊อก</button>
+              <button class="btn-action yellow" onclick="checkSimple('sink_drain', 'water', 'ขังน้ำทดสอบแล้วระบายออกได้ดี')">ขังน้ำ/ระบาย</button>
+            </div>
+          </div>
+          <div class="inspect-card">
+            <h4 class="inspect-title">🚽 ชักโครก (3 ชุด) & สายฉีดชำระ</h4>
+            <p class="inspect-sub">กดชักโครก/สายฉีดทุกอัน + เทียบสเปก 2 ปุ่มกด & ฝา Soft Close</p>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn-action" onclick="checkSimple('toilet_clog', 'water', 'กดชักโครกและสายฉีดชำระน้ำแรง ระบายลงปกติ', true, 'น่าจะส้วมเต็มของเดิมมั้งครับ ไม่ใช่ความผิดช่าง')">กดชักโครก</button>
+              <button class="btn-action yellow" onclick="checkSimple('spec_toilet', 'water', 'สเปกตรงใบอนุมัติ: 2 ปุ่มกด และฝา Soft Close')">เทียบสเปก</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render any custom admin defects assigned to this zone
+      const customInZone = state.customDefects.filter(d => Number(d.zone) === state.currentZone);
+      if (customInZone.length > 0) {
+        html += `<div class="inspect-card"><h4 class="inspect-title">⭐ โจทย์เพิ่มเติมจากอาจารย์</h4>`;
+        customInZone.forEach(cd => {
+          html += `<div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:13px; font-weight:700;">${cd.tag}</span>
+            <button class="btn-action" onclick="triggerDefect('${cd.id}')">ตรวจจุดนี้</button>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function tapTile(index, isHollow) {
+      if (state.currentTool === "tap") {
+        playTileSound(isHollow);
+        if (isHollow) {
+          showFeedback(`กระเบื้องแผ่น A${index + 1} เสียง "กลวงโปร่ง!" กรุณาสลับเครื่องมือเป็น [มาร์ค X] แล้วแตะซ้ำเพื่อสั่งแก้`, "info");
+        } else {
+          markPass("tile_" + index, `กระเบื้องแผ่น A${index + 1} เสียงแน่นทึบปกติ`);
+        }
+      } else if (state.currentTool === "mark") {
+        if (isHollow) {
+          triggerDefect("tile_hollow");
+        } else {
+          state.hearts = Math.max(0, state.hearts - 1);
+          playTone(180, 0.25);
+          showFeedback(`ผิดพลาด! แผ่น A${index + 1} ปกติดี ไม่ใช่กระเบื้องกลวง (เสียหัวใจ 1 ดวง)`, "defect");
+          updateHUD();
+          if (state.hearts <= 0) finishGame();
+        }
+      } else {
+        showFeedback("กรุณาเลือกเครื่องมือ [ไม้เคาะ] หรือ [มาร์ค X] ที่แถบด้านล่างก่อนครับ", "info");
+      }
+    }
+
+    function checkSimple(defectId, requiredTool, okMsg, withExcuse = false, excuseMsg = "") {
+      if (state.currentTool !== requiredTool) {
+        showFeedback(`กรุณาหยิบเครื่องมือ [${TOOL_NAMES[requiredTool]}] จากแถบด้านล่างก่อนตรวจจุดนี้`, "info");
+        return;
+      }
+      if (hasDefect(defectId)) {
+        triggerDefect(defectId, withExcuse, excuseMsg);
+      } else {
+        markPass("ok_" + defectId, okMsg);
+      }
+    }
+
+    /* ============== END GAME & REPORT CARD ============== */
+    function finishGame() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+
+      const total = state.activeDefects.length || 1;
+      const found = state.foundDefects.size;
+      const ratio = found / total;
+
+      let grade = "F";
+      if (ratio >= 0.99 && state.hearts >= 2) grade = "A";
+      else if (ratio >= 0.8) grade = "B";
+      else if (ratio >= 0.6) grade = "C";
+      else if (ratio >= 0.4) grade = "D";
+
+      const elapsedSec = 600 - state.timeLeft;
+      const em = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+      const es = String(elapsedSec % 60).padStart(2, "0");
+      const nowStr = new Date().toLocaleString("th-TH");
+
+      document.getElementById("report-meta").innerHTML = `
+        <strong>นักศึกษา:</strong> ${state.studentName} ${state.studentId ? `(${state.studentId})` : ""}<br>
+        <strong>วันที่/เวลา:</strong> ${nowStr}
+      `;
+
+      document.querySelectorAll(".grade-letter").forEach(el => {
+        el.className = "grade-letter";
+        if (el.dataset.g === grade) {
+          el.classList.add(grade === "A" ? "earned-a" : "earned-fail");
+        }
+      });
+
+      const statusEl = document.getElementById("grade-status");
+      if (grade === "A") {
+        statusEl.className = "grade-status win";
+        statusEl.textContent = "ชนะ! ผ่านเกณฑ์ผู้คุมงานดีเด่น (เกรด A)";
+      } else {
+        statusEl.className = "grade-status lose";
+        statusEl.textContent = `ยังไม่ชนะ (ได้เกรด ${grade}) — ต้องคว้าเกรด A เท่านั้น!`;
+      }
+
+      document.getElementById("sum-score").textContent = state.score;
+      document.getElementById("sum-found").textContent = `${found}/${total}`;
+      document.getElementById("sum-time").textContent = `${em}:${es}`;
+
+      const foundHtml = [];
+      const missedHtml = [];
+      state.activeDefects.forEach(d => {
+        if (state.foundDefects.has(d.id)) {
+          foundHtml.push(`<span class="tag-chip ok">✓ ${d.tag}</span>`);
+        } else {
+          missedHtml.push(`<span class="tag-chip miss">✗ ${d.tag}</span>`);
+        }
+      });
+
+      document.getElementById("found-tags").innerHTML = foundHtml.join("") || `<span style="font-size:12px; color:#64748b;">ยังไม่พบจุดบกพร่อง</span>`;
+      document.getElementById("missed-tags").innerHTML = missedHtml.join("") || `<span style="font-size:12px; color:#15803d;">เยี่ยมมาก! ไม่พลาดจุดใดเลย</span>`;
+
+      showScreen("end-screen");
+    }
+
+    /* ============== BOQ MODAL ============== */
+    function openBoqModal() {
+      document.getElementById("boq-modal").classList.remove("hidden");
+    }
+    function closeBoqModal() {
+      document.getElementById("boq-modal").classList.add("hidden");
+    }
+
+    /* ============== ADMIN MODE ============== */
+    function openAdminPrompt() {
+      const pw = prompt("กรุณาใส่รหัสผ่านโหมดอาจารย์:");
+      if (pw === "2569") {
+        renderAdminList();
+        showScreen("admin-screen");
+      } else if (pw !== null) {
+        alert("รหัสผ่านไม่ถูกต้องครับ");
+      }
+    }
+
+    function closeAdmin() {
+      showScreen("start-screen");
+    }
+
+    function addCustomDefect() {
+      const zone = Number(document.getElementById("admin-zone").value);
+      const tag = document.getElementById("admin-tag").value.trim();
+      const desc = document.getElementById("admin-desc").value.trim();
+      if (!tag) {
+        alert("กรุณากรอกหัวข้อปัญหา");
+        return;
+      }
+      state.customDefects.push({
+        id: "custom_" + Date.now(),
+        zone,
+        tag,
+        desc: desc || tag
+      });
+      localStorage.setItem("bru_custom_defects", JSON.stringify(state.customDefects));
+      document.getElementById("admin-tag").value = "";
+      document.getElementById("admin-desc").value = "";
+      renderAdminList();
+      alert("บันทึกโจทย์ใหม่เรียบร้อยแล้ว!");
+    }
+
+    function deleteCustomDefect(idx) {
+      state.customDefects.splice(idx, 1);
+      localStorage.setItem("bru_custom_defects", JSON.stringify(state.customDefects));
+      renderAdminList();
+    }
+
+    function renderAdminList() {
+      const el = document.getElementById("admin-custom-list");
+      if (state.customDefects.length === 0) {
+        el.textContent = "ยังไม่มีโจทย์เพิ่มเติม";
+        return;
+      }
+      el.innerHTML = state.customDefects.map((d, i) => `
+        <div class="admin-item">
+          <div><strong>[โซน ${d.zone}]</strong> ${d.tag}</div>
+          <button class="btn-action red" style="padding:4px 8px; font-size:11px;" onclick="deleteCustomDefect(${i})">ลบ</button>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
