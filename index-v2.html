@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BRU Site Inspector RPG (v3): ภารกิจเซ็นส่งมอบก่อนวันเปิดอาคาร</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #facc15;
+      --accent-dark: #eab308;
+      --bg: #0f172a;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #ea580c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--surface);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .hidden { display: none !important; }
+
+    .screen {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.35s ease-in-out; }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.1); }
+    }
+    .float-delta {
+      position: fixed;
+      top: 76px;
+      z-index: 200;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: floatUp 1.1s ease-out forwards;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .float-delta.pos { background: #16a34a; color: #fff; }
+    .float-delta.neg { background: #dc2626; color: #fff; }
+
+    /* ================= START SCREEN ================= */
+    #start-screen {
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 52%, #0284c7 100%);
+      color: #fff;
+      padding: 20px;
+      justify-content: space-between;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-pill.v2 {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+      color: #fef08a;
+    }
+
+    .hero { text-align: center; margin: 14px 0; }
+    .hero-icon {
+      width: 76px; height: 76px;
+      margin: 0 auto 12px;
+      background: #fff; border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+    }
+    .hero h1 { margin: 0; font-size: 27px; font-weight: 900; }
+    .hero h2 { margin: 6px 0 10px; font-size: 16px; color: #fef08a; font-weight: 700; }
+    .hero p { margin: 0; font-size: 13px; color: #e2e8f0; line-height: 1.5; }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.97);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+    }
+    .brief-box {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #1e3a8a;
+      margin-bottom: 12px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .form-group input {
+      width: 100%; padding: 11px 13px;
+      border-radius: 12px; border: 1.5px solid #cbd5e1;
+      font-size: 15px; outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary-light); }
+
+    .btn-primary {
+      width: 100%; padding: 14px;
+      border: none; border-radius: 14px;
+      background: var(--accent); color: #0f172a;
+      font-size: 16.5px; font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-dark);
+    }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+
+    .footer-credit {
+      text-align: center; font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.5; margin-top: 14px;
+    }
+
+    /* ================= GAME SCREEN ================= */
+    #game-screen { background: #0f172a; padding-bottom: 24px; }
+
+    .rpg-header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky; top: 0; z-index: 40;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .header-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .player-label {
+      font-size: 12.5px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%;
+    }
+    .btn-spec {
+      background: #fef08a; color: #0f172a;
+      border: none; border-radius: 10px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .stat-meter {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px; padding: 6px 7px;
+    }
+    .stat-meter-top {
+      display: flex; justify-content: space-between;
+      font-size: 10.5px; font-weight: 700; margin-bottom: 4px;
+    }
+    .bar-bg { height: 7px; background: rgba(255, 255, 255, 0.22); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 50%; border-radius: 999px; transition: width 0.35s ease; }
+    .bar-quality { background: #22c55e; }
+    .bar-integrity { background: #facc15; }
+    .bar-schedule { background: #38bdf8; }
+
+    .story-wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+    .branch-banner {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      color: #9a3412;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px; font-weight: 700; line-height: 1.4;
+    }
+
+    /* Visual Novel Stage */
+    .vn-stage {
+      background: linear-gradient(180deg, #0c4a6e 0%, #0f172a 100%);
+      border: 2px solid #334155;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .vn-top {
+      position: relative;
+      height: 155px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, #0369a1 0%, #0f172a 100%);
+      border-bottom: 2px solid #facc15;
+    }
+
+    .round-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #facc15;
+      color: #fef08a;
+      font-size: 11px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px;
+    }
+
+    .scene-visual {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .visual-badge {
+      background: rgba(14, 165, 233, 0.25);
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .avatar-card {
+      width: 108px;
+      background: #fff1f2;
+      border: 2.5px solid #fb7185;
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: 16px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+    }
+    .avatar-card.calm { background: #f0fdf4; border-color: #4ade80; }
+    .avatar-card.smug { background: #fefce8; border-color: #facc15; }
+
+    .avatar-emoji { font-size: 36px; line-height: 1.1; }
+    .avatar-name { font-size: 11.5px; font-weight: 900; color: #0f172a; margin-top: 2px; }
+    .avatar-mood { font-size: 10px; font-weight: 700; color: #be123c; }
+    .avatar-card.calm .avatar-mood { color: #15803d; }
+    .avatar-card.smug .avatar-mood { color: #a16207; }
+
+    .vn-dialogue {
+      padding: 13px 14px 10px;
+      cursor: pointer;
+    }
+    .vn-title {
+      margin: 0 0 6px;
+      font-size: 16px; font-weight: 900;
+      color: #facc15;
+    }
+    .vn-text {
+      margin: 0;
+      font-size: 14px; font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.5;
+      min-height: 44px;
+    }
+    .vn-hint {
+      text-align: right;
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    /* Inspect Card */
+    .inspect-panel {
+      background: #fff;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .inspect-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13.5px; font-weight: 900; color: #0369a1;
+      margin-bottom: 10px;
+    }
+    .inspect-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      margin-bottom: 10px;
+    }
+    .inspect-btn {
+      background: #f0f9ff;
+      border: 2px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12.5px; font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      text-align: center;
+    }
+    .inspect-btn.done {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .inspect-btn.active-focus {
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.7);
+      border-color: #eab308;
+    }
+
+    .evidence-chips {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .evidence-chip {
+      font-size: 11.5px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px;
+      background: #fee2e2; color: #991b1b;
+    }
+
+    /* Choices */
+    .choices-list { display: flex; flex-direction: column; gap: 9px; }
+    .choice-btn {
+      width: 100%; text-align: left;
+      background: #fff; border: 2px solid #cbd5e1;
+      border-radius: 14px; padding: 12px;
+      cursor: pointer;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .choice-btn:active { border-color: var(--primary-light); background: #eff6ff; }
+    .choice-letter {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: #1e3a8a; color: #fff;
+      font-weight: 900; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .choice-title { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+    .choice-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+
+    /* Feedback Card */
+    .feedback-card {
+      background: #fff; border-radius: 18px; padding: 16px;
+      border: 2.5px solid #2563eb;
+    }
+    .feedback-card.good { border-color: #16a34a; background: #f0fdf4; }
+    .feedback-card.mid { border-color: #eab308; background: #fefce8; }
+    .feedback-card.bad { border-color: #dc2626; background: #fef2f2; }
+    .fb-title { font-size: 15.5px; font-weight: 900; margin: 0 0 8px; }
+    .fb-desc { font-size: 13.5px; line-height: 1.55; color: #1e293b; margin: 0 0 10px; }
+    .fb-law {
+      font-size: 12px; font-weight: 700; color: #1e3a8a;
+      background: rgba(37, 99, 235, 0.1);
+      padding: 7px 10px; border-radius: 10px; margin-bottom: 10px;
+    }
+    .delta-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .delta-chip { font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #e2e8f0; }
+    .delta-chip.pos { background: #dcfce7; color: #166534; }
+    .delta-chip.neg { background: #fee2e2; color: #991b1b; }
+
+    /* ================= END SCREEN ================= */
+    #end-screen { background: #0f172a; padding: 16px; }
+    .report-card {
+      background: #fff; border-radius: 22px; padding: 18px;
+      border: 3px solid #1e3a8a;
+    }
+    .report-header { text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 12px; }
+    .report-header h2 { margin: 0; font-size: 19px; color: #1e3a8a; font-weight: 900; }
+    .report-meta { font-size: 12.5px; color: #334155; margin-top: 6px; }
+    .ending-box { border-radius: 14px; padding: 12px; margin-bottom: 12px; text-align: center; }
+    .ending-box.good { background: #dcfce7; border: 2px solid #16a34a; color: #14532d; }
+    .ending-box.neutral { background: #fef9c3; border: 2px solid #eab308; color: #713f12; }
+    .ending-box.bad { background: #fee2e2; border: 2px solid #dc2626; color: #7f1d1d; }
+    .ending-box h3 { margin: 0 0 5px; font-size: 16px; font-weight: 900; }
+    .ending-box p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+    .grade-strip {
+      display: flex; justify-content: space-around; align-items: center;
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px;
+      padding: 12px 6px; margin: 12px 0;
+    }
+    .grade-letter {
+      font-size: 26px; font-weight: 900; color: #94a3b8;
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    }
+    .grade-letter.earned-a { color: #15803d; border: 5px solid #16a34a; background: #dcfce7; transform: scale(1.14); }
+    .grade-letter.earned-other { color: #b91c1c; border: 5px solid #dc2626; background: #fee2e2; transform: scale(1.14); }
+    .end-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .end-stat { background: #f1f5f9; border-radius: 12px; padding: 8px; text-align: center; }
+    .end-stat .num { font-size: 18px; font-weight: 900; color: #1e3a8a; }
+    .end-stat .lbl { font-size: 10.5px; font-weight: 700; color: #64748b; }
+    .debrief-box {
+      background: #eff6ff; border: 1.5px solid #bfdbfe;
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .debrief-box h4 { margin: 0 0 6px; font-size: 13.5px; color: #1e3a8a; font-weight: 800; }
+    .debrief-box ol { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; }
+    .screenshot-hint {
+      text-align: center; font-size: 12px; font-weight: 700;
+      color: #475569; background: #fef9c3; padding: 7px; border-radius: 10px; margin-bottom: 12px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 440px; max-height: 85vh;
+      overflow-y: auto; border-radius: 20px; padding: 16px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: #1e3a8a; }
+    .btn-close { background: #e2e8f0; border: none; border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .spec-table th, .spec-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .spec-table th { background: #1e3a8a; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="app-root">
+
+    <!-- ==================== START SCREEN ==================== -->
+    <section id="start-screen" class="screen">
+      <div class="badge-row">
+        <span class="badge-pill">BRU ARCHITECTURE • YEAR 3</span>
+        <span class="badge-pill v2">VERSION 3 • VISUAL NOVEL RPG</span>
+      </div>
+
+      <div class="hero">
+        <div class="hero-icon">🏛️</div>
+        <h1>BRU Site Inspector RPG</h1>
+        <h2>ภารกิจเซ็นส่งมอบก่อนวันเปิดอาคาร</h2>
+        <p>สวมบทบาท <strong>ผู้ควบคุมงานก่อสร้าง</strong> มรภ.บุรีรัมย์<br>ตรวจหลักฐานจริง &amp; ตัดสินใจ 4 รอบแบบแตกกิ่ง</p>
+      </div>
+
+      <div class="login-card">
+        <div class="brief-box">
+          <strong>อัปเดต v3:</strong> กดปุ่มตรวจหลักฐานแต่ละจุดแล้ว <strong>บทสนทนาของช่างจะเปลี่ยนตรงกับเรื่องที่กำลังตรวจจริง</strong> (เช่น เทน้ำเช็ก Slope พื้น vs กดทดสอบชักโครก)
+        </div>
+        <div class="form-group">
+          <label for="student-name">ชื่อ-นามสกุล นักศึกษา *</label>
+          <input type="text" id="student-name" placeholder="เช่น นายสมชาย ใจดี" />
+        </div>
+        <div class="form-group">
+          <label for="student-id">รหัสนักศึกษา / กลุ่ม (ไม่บังคับ)</label>
+          <input type="text" id="student-id" placeholder="เช่น 67xxxxxxx หรือ กลุ่ม 1" />
+        </div>
+        <button class="btn-primary" onclick="startGame()">▶ เริ่มปฏิบัติหน้าที่ผู้ควบคุมงาน</button>
+      </div>
+
+      <div class="footer-credit">
+        พัฒนาโดย <strong>อาจารย์ วิสาข์ แฝงเวียง</strong><br>
+        สาขาวิชาเทคโนโลยีสถาปัตยกรรม มหาวิทยาลัยราชภัฏบุรีรัมย์ • พ.ศ. 2569
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="game-screen" class="screen hidden">
+      <header class="rpg-header">
+        <div class="header-top">
+          <div class="player-label" id="hud-player">ผู้คุมงาน: -</div>
+          <button class="btn-spec" onclick="openSpecModal()">ดูแบบ &amp; สเปก (BOQ)</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-meter">
+            <div class="stat-meter-top"><span>คุณภาพ</span><span id="val-quality">50</span></div>
+            <div class="bar-bg"><div class="bar-fill bar-quality" id="bar-quality"></div></div>
+          </div>
+          <div class="stat-meter">
+            <div class="stat-meter-top"><span>ธรรมาภิบาล</span><span id="val-integrity">50</span></div>
+            <div class="bar-bg"><div class="bar-fill bar-integrity" id="bar-integrity"></div></div>
+          </div>
+          <div class="stat-meter">
+            <div class="stat-meter-top"><span>บริหารเวลา</span><span id="val-schedule">50</span></div>
+            <div class="bar-bg"><div class="bar-fill bar-schedule" id="bar-schedule"></div></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="story-wrap" id="story-wrap"></main>
+    </section>
+
+    <!-- ==================== END SCREEN ==================== -->
+    <section id="end-screen" class="screen hidden">
+      <div class="report-card">
+        <div class="report-header">
+          <h2>สรุปผลการปฏิบัติหน้าที่ผู้ควบคุมงาน</h2>
+          <div class="report-meta" id="report-meta"></div>
+        </div>
+        <div class="ending-box" id="ending-box">
+          <h3 id="ending-title">-</h3>
+          <p id="ending-desc">-</p>
+        </div>
+        <div class="grade-strip">
+          <div class="grade-letter" data-g="A">A</div>
+          <div class="grade-letter" data-g="B">B</div>
+          <div class="grade-letter" data-g="C">C</div>
+          <div class="grade-letter" data-g="D">D</div>
+          <div class="grade-letter" data-g="F">F</div>
+        </div>
+        <div class="end-stats">
+          <div class="end-stat"><div class="num" id="end-quality">0</div><div class="lbl">คุณภาพ</div></div>
+          <div class="end-stat"><div class="num" id="end-integrity">0</div><div class="lbl">ธรรมาภิบาล</div></div>
+          <div class="end-stat"><div class="num" id="end-schedule">0</div><div class="lbl">บริหารเวลา</div></div>
+        </div>
+        <div class="debrief-box">
+          <h4>💡 คำถามชวนคิดสรุปบทเรียนท้ายคาบ (Debriefing)</h4>
+          <ol>
+            <li>เมื่อต้องเลือกระหว่าง <strong>“เปิดใช้งานทันเวลา”</strong> กับ <strong>“คุณภาพและระเบียบพัสดุ”</strong> อะไรคือเส้นแบ่งที่เราไม่ควรก้าวข้าม?</li>
+            <li>หากผู้รับเหมาอ้างว่า <strong>“วัสดุตามแบบขาดตลาด”</strong> ขั้นตอนที่ถูกต้องตามระเบียบฯ พ.ศ. 2560 และจรรยาบรรณสถาปนิกคืออะไร?</li>
+            <li>ปัญหา <strong>“ส้วมเต็ม”</strong> กับ <strong>“ท่อตันจากเศษปูนช่าง”</strong> เรามีวิธีพิสูจน์และเจรจาแยกความรับผิดชอบตามสัญญาอย่างไร?</li>
+          </ol>
+        </div>
+        <div class="screenshot-hint">📸 กรุณาแคปหน้าจอนี้ส่งให้อาจารย์เพื่อบันทึกคะแนน</div>
+        <button class="btn-primary" onclick="restartGame()">เล่นใหม่อีกรอบ</button>
+        <div style="text-align:center; font-size:11px; color:#64748b; margin-top:10px;">
+          พัฒนาโดย อาจารย์ วิสาข์ แฝงเวียง • มหาวิทยาลัยราชภัฏบุรีรัมย์ • พ.ศ. 2569
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SPEC / BOQ MODAL ==================== -->
+    <div id="spec-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>แบบก่อสร้าง &amp; ใบขออนุมัติวัสดุ (BOQ)</h3>
+          <button class="btn-close" onclick="closeSpecModal()">ปิด</button>
+        </div>
+        <table class="spec-table">
+          <thead><tr><th>รายการ</th><th>สเปก / จำนวนตามแบบ</th></tr></thead>
+          <tbody>
+            <tr><td>กระเบื้องผนัง</td><td>0.30×0.60 ม. • ปูสูง 2.00 ม. • ล็อต/สีเดียวกัน</td></tr>
+            <tr><td>กระเบื้องพื้น</td><td>0.30×0.30 ม. ผิวกันลื่น • Slope ลง Floor Drain</td></tr>
+            <tr><td>ร่องยาแนว</td><td>สม่ำเสมอ ≥ 2–3 มม. อัดเต็ม กันเชื้อรา</td></tr>
+            <tr><td>ชักโครก (3 ชุด)</td><td>2 ปุ่มกดประหยัดน้ำ • ฝา Soft Close</td></tr>
+            <tr><td>อ่างล้างหน้า &amp; ก๊อก (3 ชุด)</td><td>ก๊อกก้านปัด ยึดแน่น ระบายน้ำดี</td></tr>
+            <tr><td>กระจกเงา (3 บาน)</td><td>เท่าจำนวนอ่าง • 0.60×1.00 ม. ขอบเจียรปลี</td></tr>
+            <tr><td>โคมไฟ (4 ชุด)</td><td>ขนาด 12W ตามแบบ</td></tr>
+            <tr><td>พัดลมโคจร (2 ตัว)</td><td>ส่ายได้ ปรับได้ 3 ระดับ</td></tr>
+            <tr><td>ปลั๊กไฟ / สายดิน</td><td>ติดตั้งครบ ยึดแน่น ระบบสายดินสมบูรณ์</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ============== WEB AUDIO SFX ============== */
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playSfx(freq, dur = 0.1, type = 'sine') {
+      try {
+        const ctx = getCtx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, ctx.currentTime);
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      } catch(e){}
+    }
+
+    /* ============== SCENARIO DATA ============== */
+    const ROUNDS = [
+      {
+        badge: "รอบที่ 1 / 4 • งานกระเบื้องและโครงสร้างผิว",
+        title: "ปริศนากระเบื้องกลวง & ผิดขนาดตามแบบ",
+        character: "ช่างสมศักดิ์",
+        emoji: "😅",
+        moodClass: "smug",
+        moodText: "อารมณ์: ต่อรอง",
+        defaultVisual: "🧱 ผนังกระเบื้อง (มาร์ค X)",
+        initialQuote: "เชิญตรวจหน้างานได้เลยครับพี่ แตะปุ่มตรวจหลักฐานด้านล่างทีละจุดได้เลย!",
+        inspections: [
+          {
+            id: "r1_tap",
+            label: "🔨 เคาะกระเบื้องฟังเสียง",
+            visual: "🔊 เสียงกลวงโปร่ง 5 แผ่น!",
+            quote: "ช่างสมศักดิ์: "ถ้าทุบรื้อตอนนี้ฝุ่นจะคลุ้ง เปิดใช้อาคารไม่ทันแน่ครับ เดี๋ยวผมอัดกาวซีเมนต์ซ่อมขอบให้แทน เซ็นผ่านไปก่อนได้ไหม?"",
+            chips: ["กระเบื้องกลวง 5 แผ่น", "ร่องยาแนวอัดไม่เต็ม"],
+            sfx: () => playSfx(190, 0.16, 'triangle')
+          },
+          {
+            id: "r1_tape",
+            label: "📏 วัดความสูง & ขนาดกระเบื้อง",
+            visual: "📏 วัดจริงได้ 1.85 ม. (แบบ 2.00 ม.)",
+            quote: "ช่างสมศักดิ์: "ขาดไปแค่ 15 ซม. เองครับพี่ สีกระเบื้องก็ใกล้เคียงของเดิม มองผ่านๆ ไม่ค่อยออกหรอก"",
+            chips: ["สูง 1.85 ม. (แบบ 2.00 ม.)", "สี/ขนาดผิดเพี้ยนจากแบบ"],
+            sfx: () => playSfx(520, 0.12, 'sine')
+          }
+        ],
+        choices: [
+          {
+            key: "A", title: "สั่งรื้อปูใหม่ทั้งหมดให้ตรงแบบ", sub: "แก้กระเบื้องกลวง ต่อความสูงครบ 2.00 ม.",
+            type: "good",
+            fbTitle: "ยอดเยี่ยม! ยึดมั่นมาตรฐานวิชาช่าง",
+            fbDesc: "การรื้อแก้ไขต้นตอปูนกาวไม่เต็มช่วยป้องกันกระเบื้องหลุดร่อนใส่นักศึกษา และทำให้งานตรงขนาด/ปริมาณใน BOQ",
+            law: "อ้างอิง: ระเบียบฯ จัดซื้อจัดจ้าง พ.ศ. 2560 ข้อ 178 ผู้ควบคุมงานมีหน้าที่ตรวจและควบคุมงานให้เป็นไปตามแบบรูปรายการและเงื่อนไขสัญญา",
+            dq: 20, di: 20, ds: -10,
+            branchNote: "ผลกระทบสู่รอบที่ 2: ผู้รับเหมาเริ่มตึงเครียดกับความเข้มงวดของคุณ แต่ยอมรับในมาตรฐาน"
+          },
+          {
+            key: "B", title: "ซ่อมขอบแทนรื้อ + บันทึกหักเงิน 15 ซม.", sub: "ประนีประนอมเพื่อให้เปิดอาคารทัน",
+            type: "mid",
+            fbTitle: "ประนีประนอมได้บางส่วน แต่ยังมีความเสี่ยง",
+            fbDesc: "ช่วยประหยัดเวลาเปิดอาคารได้ แต่การฉีดกาวซ่อมขอบไม่ได้แก้โพรงกลวงด้านใน เสี่ยงกระเบื้องหลุดร่อนภายหลัง",
+            law: "ข้อควรระวัง: การลดเนื้องานโดยไม่ผ่านการแก้ไขสัญญาอย่างเป็นทางการอาจมีปัญหาเมื่อถูกตรวจสอบ",
+            dq: -10, di: -5, ds: 15,
+            branchNote: "ผลกระทบสู่รอบที่ 2: ผู้รับเหมาเริ่มเห็นว่าคุณยอมต่อรองได้ จึงพยายามเสนอเปลี่ยนสเปกหนักขึ้น!"
+          },
+          {
+            key: "C", title: "เซ็นผ่านไปก่อน ค่อยตามแก้ช่วงประกัน", sub: "เน้นเปิดใช้อาคารให้ทันเวลา",
+            type: "bad",
+            fbTitle: "เสี่ยงสูง! ขัดต่อระเบียบการตรวจรับพัสดุภาครัฐ",
+            fbDesc: "เมื่อจ่ายเงินไปแล้ว อำนาจต่อรองจะลดลงมาก ผู้รับเหมามักไม่กลับมาแก้ไข และคุณอาจต้องรับผิดชอบหากเกิดอุบัติเหตุ",
+            law: "อ้างอิง: ผิดหลักการตรวจรับตามระเบียบฯ ข้อ 176 (ห้ามตรวจรับงานที่ไม่ครบถ้วนถูกต้องตามแบบรูปรายการ)",
+            dq: -25, di: -25, ds: 20,
+            branchNote: "ผลกระทบสู่รอบที่ 2: ผู้รับเหมาได้ใจเต็มที่และนำวัสดุผิดสเปกมาติดตั้งเพิ่มโดยไม่ขออนุมัติ!"
+          }
+        ]
+      },
+      {
+        badge: "รอบที่ 2 / 4 • งานไฟฟ้าและกระจกเงา",
+        title: "สงครามลดสเปกวัสดุ (ขาดตลาดหรือหมกเม็ด?)",
+        character: "ช่างสมศักดิ์",
+        emoji: "😬",
+        moodClass: "smug",
+        moodText: "อารมณ์: แก้ตัว",
+        defaultVisual: "💡 โคมไฟ & 🪞 กระจกเงา",
+        initialQuote: "ลองแตะส่องหลักฐานงานไฟฟ้าและกระจกเงาด้านล่างก่อนตัดสินใจครับ",
+        inspections: [
+          {
+            id: "r2_elec",
+            label: "💡 เช็กโคมไฟ & พัดลม/สายดิน",
+            visual: "⚠️ พบโคม 8W & สายดินไม่สมบูรณ์",
+            quote: "ช่างสมศักดิ์: "โคมไฟ 12W มันขาดตลาดครับอาจารย์ ตัว 8W ก็สว่างเหมือนกัน แถมผมติดไปหมดแล้ว ถ้าเปลี่ยนผมขาดทุนแย่"",
+            chips: ["โคมไฟ 8W (แบบ 12W)", "พัดลมไม่ครบ 3 ระดับ", "สายดินไม่สมบูรณ์"],
+            sfx: () => playSfx(320, 0.14, 'square')
+          },
+          {
+            id: "r2_mirror",
+            label: "🪞 วัดขนาด/ขอบกระจกเงา",
+            visual: "📏 ขอบตัดธรรมดา ไม่เจียรปลี",
+            quote: "ช่างสมศักดิ์: "กระจกขอบเจียรปลีโรงงานส่งไม่ทันครับ เลยใส่ขอบตัดตรงให้แทนไปก่อน"",
+            chips: ["กระจกไม่เจียรปลี"],
+            sfx: () => playSfx(640, 0.1, 'sine')
+          }
+        ],
+        choices: [
+          {
+            key: "A", title: "ไม่อนุมัติ สั่งเปลี่ยนตรงสเปก + แก้สายดินทันที", sub: "เทียบใบขออนุมัติวัสดุ (Material Submittal)",
+            type: "good",
+            fbTitle: "ถูกต้องตามหลักวิชาชีพและความปลอดภัย",
+            fbDesc: "การเปลี่ยนสเปกโดยพลการผิดเงื่อนไขสัญญา และระบบสายดินในห้องน้ำเป็นเรื่องความปลอดภัยระดับวิกฤตที่ห้ามปล่อยผ่าน",
+            law: "อ้างอิง: ระเบียบฯ ข้อ 178 ผู้ควบคุมงานต้องไม่อนุญาตให้ใช้วัสดุที่มีคุณภาพต่ำกว่าที่ระบุในสัญญา",
+            dq: 20, di: 20, ds: -5,
+            branchNote: "ผลกระทบสู่รอบที่ 3: เมื่อเห็นว่าคุณไม่ยอมเรื่องสเปก ช่างจึงเร่งเก็บงานระบบน้ำอย่างลนลาน"
+          },
+          {
+            key: "B", title: "ให้ทำหนังสือขอเปลี่ยนวัสดุ/ลดราคา (แต่แก้สายดินทันที)", sub: "เสนอคณะกรรมการตรวจรับพิจารณาตามขั้นตอน",
+            type: "mid",
+            fbTitle: "เป็นทางออกเชิงบริหารที่มีหลักฐานชัดเจน",
+            fbDesc: "มีลายลักษณ์อักษรและโปร่งใส แต่ต้องตรวจสอบความสว่างว่า 8W เพียงพอหรือไม่ก่อนเสนอพิจารณา",
+            law: "อ้างอิง: การเปลี่ยนแปลงสเปกหรือราคา ต้องดำเนินการตามขั้นตอนขอแก้ไขสัญญาอย่างถูกต้อง",
+            dq: 5, di: 10, ds: 10,
+            branchNote: "ผลกระทบสู่รอบที่ 3: ฝ่ายบริหารชื่นชมที่คุณมีเอกสารรองรับ แต่ต้องไปลุยเช็กงานสุขภัณฑ์ต่อ"
+          },
+          {
+            key: "C", title: "อนุโลมให้ผ่านทั้งหมด ไม่อยากให้ช่างขาดทุน", sub: "เห็นว่าหน้างานดูเรียบร้อยดีแล้ว",
+            type: "bad",
+            fbTitle: "ผิดจรรยาบรรณและเสี่ยงถูก สตง. ทักท้วง!",
+            fbDesc: "เปิดช่องให้เกิดการทุจริตลดสเปก และระบบสายดินที่ไม่สมบูรณ์อาจทำให้เกิดไฟดูดผู้ใช้งานได้",
+            law: "อ้างอิง: เสี่ยงมีความผิดตามระเบียบฯ พ.ศ. 2560 และถูก สตง. เรียกเงินคืน/สอบวินัย",
+            dq: -25, di: -25, ds: 15,
+            branchNote: "ผลกระทบสู่รอบที่ 3: ช่างทำงานแบบขอไปที ไม่เก็บรายละเอียดงานน้ำและสุขภัณฑ์"
+          }
+        ]
+      },
+      {
+        badge: "รอบที่ 3 / 4 • สุขภัณฑ์ & การระบายน้ำ",
+        title: "วิกฤตน้ำขังเป็นแอ่ง & ส้วมเต็ม!",
+        character: "ช่างสมศักดิ์",
+        emoji: "😰",
+        moodClass: "tense",
+        moodText: "อารมณ์: ตึงเครียด",
+        defaultVisual: "💧 ระบบน้ำ & สุขภัณฑ์",
+        initialQuote: "แตะปุ่มทดสอบน้ำเช็ก Slope พื้น และกดทดสอบชักโครกด้านล่างได้เลยครับ",
+        inspections: [
+          {
+            id: "r3_slope",
+            label: "💧 เทน้ำเช็ก Slope พื้น",
+            visual: "💧 น้ำขัง Slope ผิด",
+            quote: "ช่างสมศักดิ์: "น้ำขังนิดเดียวเองครับพี่ ใช้ไม้กวาดปาดออกก็แห้งแล้ว ไม่ต้องรื้อปูกระเบื้องพื้นใหม่หรอกครับ!"",
+            chips: ["Slope ผิด/น้ำขังเป็นแอ่ง", "ก๊อกน้ำหมุนได้ไม่แน่น"],
+            sfx: () => playSfx(420, 0.14, 'sine')
+          },
+          {
+            id: "r3_toilet",
+            label: "🚽 กดทดสอบชักโครก",
+            visual: "🚽 กดไม่ลง & ฐานโยกซึม",
+            quote: "ช่างสมศักดิ์: "เรื่องส้วมเต็มเป็นของเดิมของมหาวิทยาลัยครับ ไม่เกี่ยวกับงานผม!"",
+            chips: ["ฐานชักโครกโยกซึม", "ส้วมเต็มกดไม่ลง"],
+            sfx: () => playSfx(160, 0.2, 'triangle')
+          }
+        ],
+        choices: [
+          {
+            key: "A", title: "สั่งแก้ Slope/ก๊อก/ฐาน + ประสานอาคารฯ สูบบ่อเกรอะ", sub: "แยกขอบเขตสัญญาให้ชัดเจนแล้วทดสอบใหม่",
+            type: "good",
+            fbTitle: "แยกแยะขอบเขตสัญญาได้อย่างมืออาชีพ!",
+            fbDesc: "คุณแยกได้ชัดว่าอะไรเป็นงานผู้รับเหมา (Slope, ก๊อกหลวม, ฐานซึม) และอะไรเป็นงานบำรุงรักษาเดิมของมหาวิทยาลัย (บ่อเกรอะเต็ม)",
+            law: "หลักการบริหารสัญญา: บังคับผู้รับเหมาเฉพาะงานในขอบเขตสัญญา และประสานเจ้าของสถานที่แก้อุปสรรคหน้างาน",
+            dq: 20, di: 15, ds: 5,
+            branchNote: "ผลกระทบสู่รอบที่ 4: งานระบบได้รับการแก้ไขตรงจุด เข้าสู่ด่านสุดท้ายก่อนส่งมอบ!"
+          },
+          {
+            key: "B", title: "สั่งให้ผู้รับเหมาจ่ายค่าสูบส้วมทั้งหมดเอง", sub: "ไม่อย่างนั้นจะไม่ตรวจรับงานให้",
+            type: "bad",
+            fbTitle: "ผลักภาระนอกเหนือสัญญา ก่อให้เกิดข้อพิพาท",
+            fbDesc: "การบังคับให้ผู้รับเหมารับผิดชอบปัญหาเดิมนอกเหนือ BOQ จะทำให้เกิดการร้องเรียนและงานหยุดชะงัก",
+            law: "ข้อควรระวัง: การสั่งงานนอกเหนือสัญญาโดยไม่มีเหตุอันควรกระทบต่อขั้นตอนขยายเวลาสัญญา",
+            dq: 0, di: -10, ds: -20,
+            branchNote: "ผลกระทบสู่รอบที่ 4: ผู้รับเหมาโต้แย้งอย่างหนักและงานแก้ไขจุดอื่นล่าช้าลง!"
+          },
+          {
+            key: "C", title: "ข้ามการทดสอบน้ำขังและกดชักโครกไปก่อน", sub: "เพราะเห็นว่าเป็นปัญหาเก่า",
+            type: "bad",
+            fbTitle: "ประมาทในจุดวิกฤต!",
+            fbDesc: "หากไม่ทดสอบระบบจริง จะไม่รู้ว่าท่อที่ช่างต่อใหม่มีเศษปูนอุดตันหรือรอยรั่วซึมลงฝ้าชั้นล่างหรือไม่",
+            law: "หลักวิชาช่าง: การตรวจรับสุขภัณฑ์ต้องทดสอบขังน้ำ ระบายน้ำ และกดชักโครกจริงครบทุกจุด 100%",
+            dq: -25, di: -15, ds: 15,
+            branchNote: "ผลกระทบสู่รอบที่ 4: คุณไม่มั่นใจว่าวันเปิดใช้งานจริงจะเกิดน้ำท่วมหรือรั่วซึมหรือไม่"
+          }
+        ]
+      },
+      {
+        badge: "รอบที่ 4 / 4 • ด่านตัดสินใจสุดท้าย",
+        title: "แรงกดดันจากฝ่ายบริหารก่อนเช้าวันเปิดอาคาร",
+        character: "ฝ่ายบริหาร",
+        emoji: "🤨",
+        moodClass: "tense",
+        moodText: "อารมณ์: เร่งด่วน",
+        defaultVisual: "📞 สายด่วนก่อนเปิดอาคาร 12 ชม.",
+        initialQuote: "ฝ่ายบริหาร: "พรุ่งนี้เช้าเปิดให้ผู้ใหญ่ใช้ได้หรือยัง? งานแก้ไขเพิ่งเสร็จ 80% เอง"",
+        inspections: [
+          {
+            id: "r4_check",
+            label: "📋 ตรวจสรุป Defect List",
+            visual: "⚠️ เหลือเก็บความสะอาด & ร่องยาแนว",
+            quote: "ฝ่ายบริหาร: "ถ้าไม่ทันจริงๆ เซ็นรับไปก่อนไม่ได้เหรอ เดี๋ยวคนตรวจรับค่อยว่ากันทีหลัง?"",
+            chips: ["แรงกดดัน 12 ชม. สุดท้าย", "งานเสร็จ 80%"],
+            sfx: () => playSfx(500, 0.12, 'sine')
+          }
+        ],
+        choices: [
+          {
+            key: "A", title: "รายงานความจริง + แยก Defect List วิกฤต/ทั่วไป", sub: "แนะนำเปิดใช้เฉพาะจุดที่สมบูรณ์ปลอดภัย",
+            type: "good",
+            fbTitle: "ยอดเยี่ยม! สมศักดิ์ศรีผู้ควบคุมงาน มรภ.บุรีรัมย์",
+            fbDesc: "การสื่อสารตรงไปตรงมาพร้อมทางออกที่ปลอดภัย ช่วยปกป้องทั้งมหาวิทยาลัย ผู้ใช้งาน และตัวคุณเองจากความรับผิดทางกฎหมาย",
+            law: "อ้างอิง: ระเบียบฯ ข้อ 176 และ 178 รายงานตามความเป็นจริงเท่านั้น ห้ามลงนามรับรองงานอันเป็นเท็จ",
+            dq: 15, di: 20, ds: 5,
+            branchNote: ""
+          },
+          {
+            key: "B", title: "เซ็นใบตรวจรับฉบับสมบูรณ์ให้ก่อนเอาใจฝ่ายบริหาร", sub: "แอบกำชับช่างให้มาเก็บงานทีหลัง",
+            type: "bad",
+            fbTitle: "ผิดร้ายแรง! เสี่ยงรับรองเอกสารอันเป็นเท็จ",
+            fbDesc: "หากเกิดความเสียหายหรือถูกตรวจสอบภายหลัง คุณจะต้องรับผิดทางวินัยและอาญาเพียงลำพัง",
+            law: "อ้างอิง: การลงนามตรวจรับงานที่ยังไม่แล้วเสร็จตามสัญญาถือเป็นความผิดตามกฎหมายและระเบียบราชการ",
+            dq: -20, di: -30, ds: 20,
+            branchNote: ""
+          }
+        ]
+      }
+    ];
+
+    let state = {
+      name: "", id: "",
+      round: 0,
+      quality: 50, integrity: 50, schedule: 50,
+      branchNote: "",
+      inspectedIds: new Set(),
+      foundChips: new Set(),
+      activeVisual: "",
+      activeQuote: "",
+      lastInspectedId: "",
+      showingFeedback: false,
+      lastChoice: null
+    };
+
+    let typeTimer = null;
+    function typeQuote(text) {
+      const el = document.getElementById("vn-quote-text");
+      if (!el) return;
+      if (typeTimer) clearInterval(typeTimer);
+      state.activeQuote = text;
+      el.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }, 18);
+    }
+
+    function finishTypeInstant() {
+      if (typeTimer) {
+        clearInterval(typeTimer);
+        typeTimer = null;
+        const el = document.getElementById("vn-quote-text");
+        if (el) el.textContent = state.activeQuote;
+      }
+    }
+
+    function showFloatDelta(label, val, offsetIdx) {
+      if (val === 0) return;
+      const d = document.createElement("div");
+      d.className = "float-delta " + (val > 0 ? "pos" : "neg");
+      d.textContent = `${label} ${val > 0 ? "+" : ""}${val}`;
+      d.style.left = (12 + offsetIdx * 31) + "%";
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 1150);
+    }
+
+    function triggerShake() {
+      const root = document.getElementById("app-root");
+      root.classList.remove("shake");
+      void root.offsetWidth;
+      root.classList.add("shake");
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+    function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+    function updateHUD() {
+      document.getElementById("hud-player").textContent = "ผู้คุมงาน: " + state.name;
+      document.getElementById("val-quality").textContent = state.quality;
+      document.getElementById("val-integrity").textContent = state.integrity;
+      document.getElementById("val-schedule").textContent = state.schedule;
+      document.getElementById("bar-quality").style.width = state.quality + "%";
+      document.getElementById("bar-integrity").style.width = state.integrity + "%";
+      document.getElementById("bar-schedule").style.width = state.schedule + "%";
+    }
+
+    function startGame() {
+      const name = document.getElementById("student-name").value.trim();
+      if (!name) { alert("กรุณากรอกชื่อ-นามสกุล นักศึกษาก่อนเริ่มเกมครับ"); return; }
+      state.name = name;
+      state.id = document.getElementById("student-id").value.trim();
+      state.round = 0;
+      state.quality = 50; state.integrity = 50; state.schedule = 50;
+      state.branchNote = "";
+      prepareRoundState();
+      updateHUD();
+      renderRound();
+      showScreen("game-screen");
+    }
+
+    function prepareRoundState() {
+      const r = ROUNDS[state.round];
+      state.inspectedIds = new Set();
+      state.foundChips = new Set();
+      state.activeVisual = r.defaultVisual;
+      state.activeQuote = r.initialQuote;
+      state.lastInspectedId = "";
+      state.showingFeedback = false;
+      state.lastChoice = null;
+    }
+
+    function restartGame() { showScreen("start-screen"); }
+
+    function inspectPoint(idx) {
+      const r = ROUNDS[state.round];
+      const ins = r.inspections[idx];
+      if (!ins) return;
+      ins.sfx();
+      state.inspectedIds.add(ins.id);
+      state.lastInspectedId = ins.id;
+      ins.chips.forEach(c => state.foundChips.add(c));
+      state.activeVisual = ins.visual;
+      state.activeQuote = ins.quote;
+      renderRound();
+      typeQuote(ins.quote);
+    }
+
+    function renderRound() {
+      const wrap = document.getElementById("story-wrap");
+      const r = ROUNDS[state.round];
+      const allDone = r.inspections.every(ins => state.inspectedIds.has(ins.id));
+
+      let html = "";
+      if (state.branchNote) {
+        html += `<div class="branch-banner">🔁 ${state.branchNote}</div>`;
+      }
+
+      html += `
+        <div class="vn-stage">
+          <div class="vn-top">
+            <div class="round-badge">${r.badge}</div>
+            <div class="scene-visual">
+              <div class="visual-badge">${state.activeVisual}</div>
+            </div>
+            <div class="avatar-card ${r.moodClass}">
+              <div class="avatar-emoji">${r.emoji}</div>
+              <div class="avatar-name">${r.character}</div>
+              <div class="avatar-mood">${r.moodText}</div>
+            </div>
+          </div>
+          <div class="vn-dialogue" onclick="finishTypeInstant()">
+            <h2 class="vn-title">${r.title}</h2>
+            <p class="vn-text" id="vn-quote-text">${state.activeQuote}</p>
+            <div class="vn-hint">แตะกล่องข้อความเพื่อแสดงทั้งหมด</div>
+          </div>
+        </div>
+      `;
+
+      if (!state.showingFeedback) {
+        const btnsHtml = r.inspections.map((ins, i) => {
+          const done = state.inspectedIds.has(ins.id);
+          const focus = state.lastInspectedId === ins.id;
+          return `<button class="inspect-btn ${done ? "done" : ""} ${focus ? "active-focus" : ""}" onclick="inspectPoint(${i})">
+            ${done ? "✅ " : ""}${ins.label}
+          </button>`;
+        }).join("");
+
+        const chipsHtml = Array.from(state.foundChips).map(c => `<span class="evidence-chip">🔍 ${c}</span>`).join("");
+
+        html += `
+          <div class="inspect-panel">
+            <div class="inspect-head">
+              <span>🔍 ขั้นตอนที่ 1: ตรวจหลักฐานหน้างาน</span>
+              <span style="color:${allDone ? "#16a34a" : "#64748b"}; font-size:12px;">${allDone ? "ครบแล้ว!" : `${state.inspectedIds.size}/${r.inspections.length}`}</span>
+            </div>
+            <div class="inspect-grid">${btnsHtml}</div>
+            <div class="evidence-chips">${chipsHtml}</div>
+          </div>
+        `;
+
+        if (allDone) {
+          const choicesHtml = r.choices.map((ch, idx) => `
+            <button class="choice-btn" onclick="pickChoice(${idx})">
+              <div class="choice-letter">${ch.key}</div>
+              <div>
+                <div class="choice-title">${ch.title}</div>
+                <div class="choice-sub">${ch.sub}</div>
+              </div>
+            </button>
+          `).join("");
+          html += `<div class="choices-list">${choicesHtml}</div>`;
+        }
+      } else {
+        const ch = state.lastChoice;
+        const fmt = (lbl, v) => v === 0 ? `<span class="delta-chip">${lbl} 0</span>` : `<span class="delta-chip ${v > 0 ? "pos" : "neg"}">${lbl} ${v > 0 ? "+" : ""}${v}</span>`;
+        html += `
+          <div class="feedback-card ${ch.type}">
+            <h3 class="fb-title">${ch.fbTitle}</h3>
+            <p class="fb-desc">${ch.fbDesc}</p>
+            <div class="fb-law">${ch.law}</div>
+            <div class="delta-row">
+              ${fmt("คุณภาพ", ch.dq)}
+              ${fmt("ธรรมาภิบาล", ch.di)}
+              ${fmt("บริหารเวลา", ch.ds)}
+            </div>
+            <button class="btn-primary" onclick="nextRound()">
+              ${state.round < ROUNDS.length - 1 ? "ไปรอบถัดไป →" : "ดูฉากจบและสรุปเกรด"}
+            </button>
+          </div>
+        `;
+      }
+
+      wrap.innerHTML = html;
+    }
+
+    function pickChoice(idx) {
+      const ch = ROUNDS[state.round].choices[idx];
+      state.quality = clamp(state.quality + ch.dq);
+      state.integrity = clamp(state.integrity + ch.di);
+      state.schedule = clamp(state.schedule + ch.ds);
+      state.lastChoice = ch;
+      state.showingFeedback = true;
+      showFloatDelta("คุณภาพ", ch.dq, 0);
+      showFloatDelta("ธรรมาภิบาล", ch.di, 1);
+      showFloatDelta("เวลา", ch.ds, 2);
+      if (ch.type === "bad") { playSfx(160, 0.28, 'sawtooth'); triggerShake(); }
+      else if (ch.type === "good") playSfx(740, 0.14, 'sine');
+      else playSfx(440, 0.12, 'triangle');
+      updateHUD();
+      renderRound();
+    }
+
+    function nextRound() {
+      const note = state.lastChoice ? state.lastChoice.branchNote : "";
+      if (state.round < ROUNDS.length - 1) {
+        state.round++;
+        state.branchNote = note;
+        prepareRoundState();
+        updateHUD();
+        renderRound();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showEnding();
+      }
+    }
+
+    function showEnding() {
+      const q = state.quality, i = state.integrity, avg = (q + i + state.schedule) / 3;
+      let et = "neutral", title = "Ending 2: นักประนีประนอมสายกลาง",
+          desc = "ห้องน้ำเปิดใช้งานทันเวลา แต่หลังผ่านไป 3 เดือน เริ่มเกิดปัญหาน้ำขัง ร่องยาแนวหลุดร่อน และกระเบื้องเผยอต้องใช้งบซ่อมบำรุงเพิ่ม",
+          grade = avg >= 60 ? "B" : "C";
+      if (q >= 80 && i >= 80) {
+        et = "good"; title = "Ending 1: ผู้คุมงานดีเด่นแห่ง มรภ.บุรีรัมย์";
+        desc = "แก้ไขจุดวิกฤต (Slope, รั่วซึม, สายดิน) และงานกระเบื้องตรงขนาด/ความสูงตามแบบครบถ้วน ผ่านการตรวจสอบของคณะกรรมการและ สตง. อย่างใสสะอาด!";
+        grade = "A";
+      } else if (q < 50 || i < 50) {
+        et = "bad"; title = "Ending 3: วิกฤตงานตรวจรับ & บันทึก สตง.";
+        desc = "เกิดปัญหาน้ำซึมลงฝ้าชั้นล่าง และตรวจพบการรับมอบงานผิดสเปก/ผิดขนาดตามแบบ คุณถูกตั้งกรรมการสอบข้อเท็จจริงฐานตรวจรับงานไม่เป็นไปตามสัญญา";
+        grade = avg >= 40 ? "D" : "F";
+      }
+      document.getElementById("report-meta").innerHTML = `<strong>นักศึกษา:</strong> ${state.name} ${state.id ? `(${state.id})` : ""}<br><strong>วันที่/เวลา:</strong> ${new Date().toLocaleString("th-TH")}`;
+      const eb = document.getElementById("ending-box");
+      eb.className = "ending-box " + et;
+      document.getElementById("ending-title").textContent = title;
+      document.getElementById("ending-desc").textContent = desc;
+      document.querySelectorAll(".grade-letter").forEach(el => {
+        el.className = "grade-letter";
+        if (el.dataset.g === grade) el.classList.add(grade === "A" ? "earned-a" : "earned-other");
+      });
+      document.getElementById("end-quality").textContent = state.quality;
+      document.getElementById("end-integrity").textContent = state.integrity;
+      document.getElementById("end-schedule").textContent = state.schedule;
+      showScreen("end-screen");
+    }
+
+    function openSpecModal() { document.getElementById("spec-modal").classList.remove("hidden"); }
+    function closeSpecModal() { document.getElementById("spec-modal").classList.add("hidden"); }
+  </script>
+</body>
+</html>
