@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BRU Rapid QC Swipe (v5): ปัดซ้าย-ปัดขวา ตรวจรับด่วน!</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --primary: #1e3a8a;
+      --accent: #facc15;
+      --accent-dark: #eab308;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --text: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #020617;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    .screen {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      box-shadow: 0 0 36px rgba(0,0,0,0.65);
+      overflow: hidden;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.18); }
+    }
+    .float-pop {
+      position: fixed;
+      left: 50%;
+      top: 130px;
+      z-index: 200;
+      font-size: 18px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    .float-pop.ok { background: #16a34a; color: #fff; }
+    .float-pop.combo { background: #facc15; color: #0f172a; border: 2px solid #fff; }
+    .float-pop.bad { background: #dc2626; color: #fff; }
+
+    /* ================= START SCREEN ================= */
+    #start-screen {
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
+      padding: 20px;
+      justify-content: space-between;
+    }
+    .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge-pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge-pill.v5 {
+      background: rgba(250,204,21,0.22);
+      border-color: #facc15; color: #fef08a;
+    }
+    .hero { text-align: center; margin: 14px 0; }
+    .hero-icon {
+      width: 76px; height: 76px; margin: 0 auto 12px;
+      background: #fff; border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .hero h1 { margin: 0; font-size: 25px; font-weight: 900; }
+    .hero h2 { margin: 6px 0 8px; font-size: 15.5px; color: #fef08a; font-weight: 700; }
+    .hero p { margin: 0; font-size: 13px; color: #e2e8f0; line-height: 1.5; }
+
+    .login-card {
+      background: rgba(255,255,255,0.97); color: #0f172a;
+      border-radius: 20px; padding: 18px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.3);
+    }
+    .brief-box {
+      background: #eff6ff; border: 1.5px solid #bfdbfe;
+      border-radius: 12px; padding: 10px 12px;
+      font-size: 12px; line-height: 1.48; color: #1e3a8a;
+      margin-bottom: 12px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .form-group input {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid #cbd5e1; font-size: 15px; outline: none;
+    }
+    .btn-primary {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: var(--accent); color: #0f172a;
+      font-size: 16.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-dark);
+    }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+    .footer-credit { text-align: center; font-size: 11.5px; color: rgba(255,255,255,0.88); line-height: 1.5; margin-top: 12px; }
+
+    /* ================= GAME SCREEN ================= */
+    #game-screen {
+      background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
+      height: 100vh;
+      justify-content: space-between;
+      padding-bottom: 14px;
+    }
+
+    .hud {
+      background: rgba(15,23,42,0.95);
+      border-bottom: 2px solid #334155;
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+    .hud-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      margin-bottom: 8px;
+    }
+    .pill {
+      background: #1e293b; border: 1px solid #475569;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800;
+    }
+    .pill.score { color: #fef08a; border-color: #eab308; }
+    .pill.combo { background: #ea580c; border-color: #fb923c; color: #fff; }
+    .btn-boq {
+      background: #fef08a; color: #0f172a; border: none;
+      border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    .meters {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .meter-box {
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 5px 8px;
+    }
+    .meter-top {
+      display: flex; justify-content: space-between;
+      font-size: 10.5px; font-weight: 800; margin-bottom: 4px;
+    }
+    .bar-bg { height: 8px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    .bar-trust { background: linear-gradient(90deg, #38bdf8, #0ea5e9); }
+    .bar-qual { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+    .timer-wrap {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .timer-bg {
+      flex: 1; height: 8px; background: rgba(255,255,255,0.18);
+      border-radius: 999px; overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, #22c55e, #facc15, #ef4444);
+      transition: width 0.1s linear;
+    }
+    .timer-num { font-size: 12px; font-weight: 900; color: #fef08a; min-width: 34px; text-align: right; }
+
+    /* Card Arena */
+    .card-arena {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+      position: relative;
+      touch-action: none;
+    }
+
+    .swipe-card {
+      width: 100%;
+      max-width: 340px;
+      min-height: 310px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 18px 38px rgba(0,0,0,0.48);
+      border: 3px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      user-select: none;
+      cursor: grab;
+      transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.15s;
+    }
+    .swipe-card.dragging { transition: none; cursor: grabbing; }
+
+    .stamp {
+      position: absolute;
+      top: 18px;
+      font-size: 18px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 10px;
+      border: 3.5px solid;
+      opacity: 0;
+      pointer-events: none;
+      transform: rotate(-14deg);
+    }
+    .stamp.reject { left: 16px; color: #dc2626; border-color: #dc2626; background: rgba(254,226,226,0.92); transform: rotate(-14deg); }
+    .stamp.approve { right: 16px; color: #16a34a; border-color: #16a34a; background: rgba(220,252,231,0.92); transform: rotate(14deg); }
+
+    .card-zone {
+      font-size: 11.5px; font-weight: 800;
+      background: #e0f2fe; color: #0369a1;
+      padding: 4px 12px; border-radius: 999px;
+    }
+    .card-emoji { font-size: 64px; margin: 10px 0; line-height: 1.1; }
+    .card-title { font-size: 20px; font-weight: 900; color: #0f172a; margin: 0 0 6px; line-height: 1.3; }
+    .card-desc { font-size: 13.5px; color: #475569; margin: 0; line-height: 1.45; }
+    .card-num { font-size: 11px; color: #94a3b8; font-weight: 700; margin-top: 10px; }
+
+    /* Feedback Toast */
+    .fb-strip {
+      margin: 0 14px 8px;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.08);
+      color: #cbd5e1;
+    }
+    .fb-strip.ok { background: #14532d; color: #dcfce7; border: 1px solid #22c55e; }
+    .fb-strip.bad { background: #7f1d1d; color: #fee2e2; border: 1px solid #ef4444; }
+
+    /* Action Buttons */
+    .action-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+    .btn-swipe {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 10px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+    }
+    .btn-swipe:active { transform: translateY(2px); }
+    .btn-reject { background: #ef4444; color: #fff; }
+    .btn-approve { background: #22c55e; color: #fff; }
+
+    /* ================= END SCREEN ================= */
+    #end-screen { background: #0f172a; padding: 16px; overflow-y: auto; }
+    .report-card {
+      background: #fff; color: #0f172a;
+      border-radius: 22px; padding: 18px;
+      border: 3.5px solid #1e3a8a;
+    }
+    .report-header { text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 12px; }
+    .report-header h2 { margin: 0; font-size: 19px; color: #1e3a8a; font-weight: 900; }
+    .report-meta { font-size: 12.5px; color: #334155; margin-top: 6px; }
+    .outcome-banner {
+      border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px;
+    }
+    .outcome-banner.win { background: #dcfce7; border: 2px solid #16a34a; color: #14532d; }
+    .outcome-banner.lose { background: #fee2e2; border: 2px solid #dc2626; color: #7f1d1d; }
+    .outcome-banner h3 { margin: 0 0 4px; font-size: 16.5px; font-weight: 900; }
+    .outcome-banner p { margin: 0; font-size: 12.5px; }
+
+    .grade-strip {
+      display: flex; justify-content: space-around; align-items: center;
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px;
+      padding: 12px 6px; margin: 12px 0;
+    }
+    .grade-letter {
+      font-size: 26px; font-weight: 900; color: #94a3b8;
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    }
+    .grade-letter.earned-a { color: #15803d; border: 5px solid #16a34a; background: #dcfce7; transform: scale(1.14); }
+    .grade-letter.earned-other { color: #b91c1c; border: 5px solid #dc2626; background: #fee2e2; transform: scale(1.14); }
+
+    .end-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .end-stat { background: #f1f5f9; border-radius: 12px; padding: 8px; text-align: center; }
+    .end-stat .num { font-size: 18px; font-weight: 900; color: #1e3a8a; }
+    .end-stat .lbl { font-size: 10.5px; font-weight: 700; color: #64748b; }
+    .screenshot-hint {
+      text-align: center; font-size: 12px; font-weight: 700;
+      color: #475569; background: #fef9c3; padding: 7px; border-radius: 10px; margin-bottom: 12px;
+    }
+
+    /* BOQ Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.78);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .modal-box {
+      background: #fff; color: #0f172a; width: 100%; max-width: 440px;
+      max-height: 85vh; overflow-y: auto; border-radius: 20px; padding: 16px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: #1e3a8a; }
+    .btn-close { background: #e2e8f0; border: none; border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .spec-table th, .spec-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .spec-table th { background: #1e3a8a; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== START SCREEN ==================== -->
+  <section id="start-screen" class="screen">
+    <div class="badge-row">
+      <span class="badge-pill">BRU ARCHITECTURE • YEAR 3</span>
+      <span class="badge-pill v5">VERSION 5 • RAPID QC</span>
+    </div>
+
+    <div class="hero">
+      <div class="hero-icon">👈👉</div>
+      <h1>BRU Rapid QC Swipe</h1>
+      <h2>ปัดซ้าย-ปัดขวา ตรวจรับด่วน!</h2>
+      <p>แข่งความไวพร้อมกันทั้งห้อง 20 คน สไตล์ <strong>Reigns</strong><br>ใบละ <strong>10 วินาที</strong> • ปัดซ้ายสั่งแก้ / ปัดขวาผ่าน</p>
+    </div>
+
+    <div class="login-card">
+      <div class="brief-box">
+        <strong>กติกาการเล่น:</strong><br>
+        👈 <strong>ปัดซ้าย (สั่งแก้ / Reject):</strong> เมื่อพบจุดบกพร่องหรือไม่ตรงแบบ<br>
+        👉 <strong>ปัดขวา (ผ่าน / Approve):</strong> เมื่องานถูกต้องตรงตามสเปก BOQ<br>
+        🔥 ตอบถูกติดกันรับ <strong>Combo Bonus</strong> • พลาดบ่อยค่า <strong>ความน่าเชื่อถือ / คุณภาพ</strong> หมด = Game Over!
+      </div>
+      <div class="form-group">
+        <label for="student-name">ชื่อ-นามสกุล นักศึกษา *</label>
+        <input type="text" id="student-name" placeholder="เช่น นายสมชาย ใจดี" />
+      </div>
+      <div class="form-group">
+        <label for="student-id">รหัสนักศึกษา / กลุ่ม (ไม่บังคับ)</label>
+        <input type="text" id="student-id" placeholder="เช่น 67xxxxxxx หรือ กลุ่ม 1" />
+      </div>
+      <button class="btn-primary" onclick="startGame()">⚡ เริ่มตรวจรับด่วน!</button>
+    </div>
+
+    <div class="footer-credit">
+      พัฒนาโดย <strong>อาจารย์ วิสาข์ แฝงเวียง</strong><br>
+      สาขาวิชาเทคโนโลยีสถาปัตยกรรม มหาวิทยาลัยราชภัฏบุรีรัมย์ • พ.ศ. 2569
+    </div>
+  </section>
+
+  <!-- ==================== GAME SCREEN ==================== -->
+  <section id="game-screen" class="screen hidden">
+    <header class="hud">
+      <div class="hud-top">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="pill score">🏆 <span id="score-text">0</span></span>
+          <span class="pill combo hidden" id="combo-pill">🔥 x2</span>
+        </div>
+        <button class="btn-boq" onclick="openBoqModal()">ดูสเปก BOQ</button>
+      </div>
+      <div class="meters">
+        <div class="meter-box">
+          <div class="meter-top"><span>🤝 ความน่าเชื่อถือ</span><span id="trust-text">100</span></div>
+          <div class="bar-bg"><div class="bar-fill bar-trust" id="trust-bar"></div></div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>✅ คุณภาพงาน</span><span id="qual-text">100</span></div>
+          <div class="bar-bg"><div class="bar-fill bar-qual" id="qual-bar"></div></div>
+        </div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-bg"><div class="timer-fill" id="timer-fill"></div></div>
+        <div class="timer-num" id="timer-num">10.0s</div>
+      </div>
+    </header>
+
+    <div class="card-arena" id="card-arena">
+      <div class="swipe-card" id="swipe-card">
+        <div class="stamp reject" id="stamp-reject">สั่งแก้!</div>
+        <div class="stamp approve" id="stamp-approve">ผ่าน!</div>
+        <div class="card-zone" id="card-zone">งานกระเบื้อง</div>
+        <div>
+          <div class="card-emoji" id="card-emoji">🧱</div>
+          <h2 class="card-title" id="card-title">-</h2>
+          <p class="card-desc" id="card-desc">-</p>
+        </div>
+        <div class="card-num" id="card-num">ใบที่ 1 / 12</div>
+      </div>
+    </div>
+
+    <div class="fb-strip" id="fb-strip">ปัดการ์ดซ้าย/ขวา หรือกดปุ่มด้านล่างได้เลย</div>
+
+    <div class="action-row">
+      <button class="btn-swipe btn-reject" onclick="commitSwipe('reject')">👈 สั่งแก้ (Reject)</button>
+      <button class="btn-swipe btn-approve" onclick="commitSwipe('approve')">ผ่าน (Approve) 👉</button>
+    </div>
+  </section>
+
+  <!-- ==================== END SCREEN ==================== -->
+  <section id="end-screen" class="screen hidden">
+    <div class="report-card">
+      <div class="report-header">
+        <h2>สรุปผล Rapid QC Swipe</h2>
+        <div class="report-meta" id="report-meta"></div>
+      </div>
+      <div class="outcome-banner" id="outcome-banner">
+        <h3 id="outcome-title">-</h3>
+        <p id="outcome-desc">-</p>
+      </div>
+      <div class="grade-strip">
+        <div class="grade-letter" data-g="A">A</div>
+        <div class="grade-letter" data-g="B">B</div>
+        <div class="grade-letter" data-g="C">C</div>
+        <div class="grade-letter" data-g="D">D</div>
+        <div class="grade-letter" data-g="F">F</div>
+      </div>
+      <div class="end-stats">
+        <div class="end-stat"><div class="num" id="end-score">0</div><div class="lbl">คะแนนรวม</div></div>
+        <div class="end-stat"><div class="num" id="end-correct">0/12</div><div class="lbl">ตรวจถูกต้อง</div></div>
+        <div class="end-stat"><div class="num" id="end-combo">0</div><div class="lbl">คอมโบสูงสุด</div></div>
+      </div>
+      <div class="screenshot-hint">📸 กรุณาแคปหน้าจอนี้ส่งให้อาจารย์เพื่อเทียบอันดับ</div>
+      <button class="btn-primary" onclick="restartGame()">🔄 เล่นใหม่ (สุ่มการ์ดใหม่)</button>
+      <div style="text-align:center; font-size:11px; color:#64748b; margin-top:10px;">
+        พัฒนาโดย อาจารย์ วิสาข์ แฝงเวียง • มหาวิทยาลัยราชภัฏบุรีรัมย์ • พ.ศ. 2569
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BOQ MODAL ==================== -->
+  <div id="boq-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>สเปกมาตรฐานห้องน้ำ (BOQ)</h3>
+        <button class="btn-close" onclick="closeBoqModal()">ปิด</button>
+      </div>
+      <table class="spec-table">
+        <thead><tr><th>รายการ</th><th>สเปกตามแบบที่ถูกต้อง</th></tr></thead>
+        <tbody>
+          <tr><td>กระเบื้องผนัง</td><td>0.30×0.60 ม. • ปูสูง 2.00 ม. • ห้ามกลวง</td></tr>
+          <tr><td>กระเบื้องพื้น</td><td>ผิวกันลื่น • Slope ลงท่อ ห้ามน้ำขัง</td></tr>
+          <tr><td>ร่องยาแนว</td><td>≥ 2–3 มม. อัดเต็ม กันเชื้อรา</td></tr>
+          <tr><td>โคมไฟ (4 ชุด)</td><td>ขนาด 12W ตามแบบ</td></tr>
+          <tr><td>พัดลมโคจร (2 ตัว)</td><td>ส่ายได้ ปรับครบ 3 ระดับ</td></tr>
+          <tr><td>ปลั๊กไฟ / สายดิน</td><td>ติดตั้งครบ ระบบสายดินสมบูรณ์</td></tr>
+          <tr><td>กระจกเงา (3 บาน)</td><td>0.60×1.00 ม. ขอบเจียรปลี</td></tr>
+          <tr><td>ชักโครก (3 ชุด)</td><td>2 ปุ่มกดประหยัดน้ำ • Soft Close • ฐานแน่น</td></tr>
+          <tr><td>อ่างล้างหน้า &amp; ก๊อก</td><td>ก๊อกก้านปัด ยึดแน่นไม่โยก</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const CARD_POOL = [
+      { zone: "งานกระเบื้องผนัง", emoji: "🧱", title: "กระเบื้องสูง 1.85 ม.", desc: "แบบก่อสร้างระบุปูสูง 2.00 ม.", ans: "reject", note: "ขาดความสูง 15 ซม. ต้องสั่งแก้ให้ครบ 2.00 ม." },
+      { zone: "งานกระเบื้องผนัง", emoji: "🔨", title: "เคาะกระเบื้องเสียงกลวง 5 แผ่น", desc: "ปูนกาวไม่เต็มแผ่น เสี่ยงหลุดร่อน", ans: "reject", note: "โพรงกลวงเป็นจุดเสี่ยง ต้องรื้อปูใหม่" },
+      { zone: "งานกระเบื้องผนัง", emoji: "✅", title: "กระเบื้องสีตรงล็อต สูงครบ 2.00 ม.", desc: "เคาะแน่นทุกแผ่น ไม่มีเสียงกลวง", ans: "approve", note: "ตรงตามแบบและมาตรฐาน BOQ" },
+      { zone: "งานยาแนว", emoji: "🧴", title: "ร่องยาแนวอัดเต็ม กันเชื้อรา", desc: "ร่องกว้างสม่ำเสมอ 2.5 มม.", ans: "approve", note: "เรียบร้อยตรงมาตรฐานพื้นที่เปียก" },
+      { zone: "งานกระเบื้องพื้น", emoji: "💧", title: "เทน้ำแล้วขังเป็นแอ่ง", desc: "พื้นไม่ลาดเอียงลง Floor Drain", ans: "reject", note: "Slope ผิดทาง เสี่ยงลื่นล้ม (วิกฤต)" },
+      { zone: "งานไฟฟ้า", emoji: "💡", title: "โคมไฟ 12W ติดครบ 4 ชุด", desc: "สว่างสม่ำเสมอ ตรงตาม BOQ", ans: "approve", note: "ตรงตามแบบและสเปก" },
+      { zone: "งานไฟฟ้า", emoji: "🔌", title: "โคมไฟลดสเปกเป็น 8W", desc: "ช่างอ้างว่า 12W ขาดตลาด", ans: "reject", note: "ห้ามลดสเปกโดยพลการ (ผิดข้อ 178)" },
+      { zone: "งานไฟฟ้า", emoji: "⚡", title: "ปลั๊กไฟยังไม่ได้ต่อสายดิน", desc: "ติดตั้งในพื้นที่เปียกหน้าอ่าง", ans: "reject", note: "อันตรายไฟดูดระดับวิกฤต" },
+      { zone: "งานพัดลมโคจร", emoji: "🌀", title: "พัดลมปรับได้ครบ 3 ระดับ", desc: "ส่ายได้ปกติ ยึดแน่นแข็งแรง", ans: "approve", note: "ทำงานได้ครบตามฟังก์ชัน" },
+      { zone: "งานกระจกเงา", emoji: "🪞", title: "กระจกขอบตัดธรรมดา ไม่เจียรปลี", desc: "แบบระบุ 0.60×1.00 ม. ขอบเจียรปลี", ans: "reject", note: "ผิดสเปกและเสี่ยงขอบคมบาดมือ" },
+      { zone: "งานสุขภัณฑ์", emoji: "🚽", title: "ชักโครก 2 ปุ่มกด ฝา Soft Close", desc: "ฐานยึดแน่น ไม่มีน้ำรั่วซึม", ans: "approve", note: "ติดตั้งสมบูรณ์ตรงตามแบบ" },
+      { zone: "งานสุขภัณฑ์", emoji: "🚰", title: "ก๊อกน้ำอ่างที่ 2 หมุนโยกได้", desc: "ขันยึดฐานก๊อกไม่แน่น", ans: "reject", note: "เสี่ยงรั่วซึมใต้เคาน์เตอร์ ต้องสั่งขันแน่น" }
+    ];
+
+    const TIME_PER_CARD = 10.0;
+    const TOTAL_CARDS = 12;
+
+    let state = {
+      name: "", id: "",
+      deck: [],
+      idx: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correct: 0,
+      trust: 100,
+      qual: 100,
+      timeLeft: TIME_PER_CARD,
+      timerId: null,
+      locked: false
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function playTone(freq, dur = 0.1, type = "sine") {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.14, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      } catch(e){}
+    }
+
+    function popFloat(text, cls) {
+      const el = document.createElement("div");
+      el.className = "float-pop " + cls;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 920);
+    }
+
+    function shakeScreen() {
+      const sc = document.getElementById("game-screen");
+      sc.classList.remove("shake");
+      void sc.offsetWidth;
+      sc.classList.add("shake");
+    }
+
+    function startGame() {
+      const name = document.getElementById("student-name").value.trim();
+      if (!name) { alert("กรุณากรอกชื่อ-นามสกุล นักศึกษาก่อนเริ่มเกมครับ"); return; }
+      state.name = name;
+      state.id = document.getElementById("student-id").value.trim();
+      state.deck = shuffle(CARD_POOL).slice(0, TOTAL_CARDS);
+      state.idx = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.correct = 0;
+      state.trust = 100;
+      state.qual = 100;
+      state.locked = false;
+
+      setFb("ปัดการ์ดซ้าย/ขวา หรือกดปุ่มด้านล่างได้เลย", "");
+      updateHUD();
+      showScreen("game-screen");
+      loadCard();
+    }
+
+    function restartGame() { showScreen("start-screen"); }
+
+    function setFb(text, cls) {
+      const fb = document.getElementById("fb-strip");
+      fb.className = "fb-strip " + cls;
+      fb.textContent = text;
+    }
+
+    function updateHUD() {
+      document.getElementById("score-text").textContent = state.score;
+      document.getElementById("trust-text").textContent = state.trust;
+      document.getElementById("qual-text").textContent = state.qual;
+      document.getElementById("trust-bar").style.width = `${state.trust}%`;
+      document.getElementById("qual-bar").style.width = `${state.qual}%`;
+
+      const cp = document.getElementById("combo-pill");
+      if (state.combo >= 2) {
+        cp.textContent = `🔥 x${state.combo}`;
+        cp.classList.remove("hidden");
+      } else {
+        cp.classList.add("hidden");
+      }
+    }
+
+    function loadCard() {
+      if (state.idx >= state.deck.length || state.trust <= 0 || state.qual <= 0) {
+        finishGame();
+        return;
+      }
+      const c = state.deck[state.idx];
+      const card = document.getElementById("swipe-card");
+      card.style.transform = "translateX(0) rotate(0deg)";
+      card.style.opacity = "1";
+      card.style.borderColor = "#cbd5e1";
+      document.getElementById("stamp-reject").style.opacity = "0";
+      document.getElementById("stamp-approve").style.opacity = "0";
+
+      document.getElementById("card-zone").textContent = c.zone;
+      document.getElementById("card-emoji").textContent = c.emoji;
+      document.getElementById("card-title").textContent = c.title;
+      document.getElementById("card-desc").textContent = c.desc;
+      document.getElementById("card-num").textContent = `ใบที่ ${state.idx + 1} / ${state.deck.length}`;
+
+      state.timeLeft = TIME_PER_CARD;
+      state.locked = false;
+      updateTimerBar();
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (state.locked) return;
+        state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+        updateTimerBar();
+        if (state.timeLeft <= 0) {
+          commitSwipe("timeout");
+        }
+      }, 100);
+    }
+
+    function updateTimerBar() {
+      const pct = (state.timeLeft / TIME_PER_CARD) * 100;
+      document.getElementById("timer-fill").style.width = pct + "%";
+      document.getElementById("timer-num").textContent = state.timeLeft.toFixed(1) + "s";
+    }
+
+    function commitSwipe(action) {
+      if (state.locked) return;
+      state.locked = true;
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+
+      const c = state.deck[state.idx];
+      const card = document.getElementById("swipe-card");
+
+      if (action === "reject") {
+        card.style.transform = "translateX(-140%) rotate(-18deg)";
+        card.style.opacity = "0";
+      } else if (action === "approve") {
+        card.style.transform = "translateX(140%) rotate(18deg)";
+        card.style.opacity = "0";
+      } else {
+        card.style.transform = "scale(0.85)";
+        card.style.opacity = "0";
+      }
+
+      if (action === c.ans) {
+        state.correct++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        const speedBonus = Math.round(state.timeLeft * 10);
+        const comboBonus = state.combo >= 2 ? (state.combo * 25) : 0;
+        const gained = 100 + speedBonus + comboBonus;
+        state.score += gained;
+        popFloat(state.combo >= 2 ? `🔥 COMBO x${state.combo}! +${gained}` : `✅ ถูกต้อง! +${gained}`, state.combo >= 2 ? "combo" : "ok");
+        playTone(state.combo >= 2 ? 840 : 660, 0.12, "sine");
+        setFb(`ถูกต้อง! ${c.note}`, "ok");
+      } else {
+        state.combo = 0;
+        state.trust = Math.max(0, state.trust - 25);
+        state.qual = Math.max(0, state.qual - 25);
+        const reason = action === "timeout" ? "หมดเวลา!" : "ปัดพลาด!";
+        popFloat(`🚨 ${reason} -25`, "bad");
+        playTone(170, 0.24, "sawtooth");
+        shakeScreen();
+        setFb(`${reason} ${c.note}`, "bad");
+      }
+
+      updateHUD();
+      state.idx++;
+      setTimeout(loadCard, 650);
+    }
+
+    /* ============== TOUCH / MOUSE SWIPE ============== */
+    (function setupDrag() {
+      const card = document.getElementById("swipe-card");
+      let startX = 0, curX = 0, dragging = false;
+
+      function onStart(x) {
+        if (state.locked) return;
+        dragging = true;
+        startX = x;
+        curX = 0;
+        card.classList.add("dragging");
+      }
+      function onMove(x) {
+        if (!dragging || state.locked) return;
+        curX = x - startX;
+        const rot = curX * 0.06;
+        card.style.transform = `translateX(${curX}px) rotate(${rot}deg)`;
+        const ratio = Math.min(1, Math.abs(curX) / 90);
+        if (curX < -15) {
+          document.getElementById("stamp-reject").style.opacity = ratio;
+          document.getElementById("stamp-approve").style.opacity = 0;
+          card.style.borderColor = "#ef4444";
+        } else if (curX > 15) {
+          document.getElementById("stamp-approve").style.opacity = ratio;
+          document.getElementById("stamp-reject").style.opacity = 0;
+          card.style.borderColor = "#22c55e";
+        } else {
+          document.getElementById("stamp-reject").style.opacity = 0;
+          document.getElementById("stamp-approve").style.opacity = 0;
+          card.style.borderColor = "#cbd5e1";
+        }
+      }
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        card.classList.remove("dragging");
+        if (curX < -85) commitSwipe("reject");
+        else if (curX > 85) commitSwipe("approve");
+        else {
+          card.style.transform = "translateX(0) rotate(0deg)";
+          card.style.borderColor = "#cbd5e1";
+          document.getElementById("stamp-reject").style.opacity = 0;
+          document.getElementById("stamp-approve").style.opacity = 0;
+        }
+      }
+
+      card.addEventListener("touchstart", e => onStart(e.touches[0].clientX), { passive: true });
+      card.addEventListener("touchmove", e => onMove(e.touches[0].clientX), { passive: true });
+      card.addEventListener("touchend", onEnd);
+      card.addEventListener("mousedown", e => onStart(e.clientX));
+      window.addEventListener("mousemove", e => onMove(e.clientX));
+      window.addEventListener("mouseup", onEnd);
+    })();
+
+    function finishGame() {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      const survived = state.trust > 0 && state.qual > 0;
+      let grade = "F";
+      if (survived && state.correct >= 11) grade = "A";
+      else if (survived && state.correct >= 9) grade = "B";
+      else if (survived && state.correct >= 7) grade = "C";
+      else if (state.correct >= 5) grade = "D";
+
+      document.getElementById("report-meta").innerHTML = `
+        <strong>นักศึกษา:</strong> ${state.name} ${state.id ? `(${state.id})` : ""}<br>
+        <strong>วันที่/เวลา:</strong> ${new Date().toLocaleString("th-TH")}
+      `;
+
+      const ob = document.getElementById("outcome-banner");
+      ob.className = "outcome-banner " + (survived ? "win" : "lose");
+      document.getElementById("outcome-title").textContent = survived
+        ? "ภารกิจสำเร็จ! ตรวจรับครบทั้ง 12 ใบ"
+        : "Game Over! ความน่าเชื่อถือ/คุณภาพหมด";
+      document.getElementById("outcome-desc").textContent = survived
+        ? "คุณตัดสินใจได้รวดเร็วและแม่นยำตามมาตรฐาน BOQ!"
+        : "ปัดพลาดบ่อยเกินไป ลองกดดูสเปก BOQ แล้วลองใหม่อีกรอบครับ";
+
+      document.querySelectorAll(".grade-letter").forEach(el => {
+        el.className = "grade-letter";
+        if (el.dataset.g === grade) el.classList.add(grade === "A" ? "earned-a" : "earned-other");
+      });
+
+      document.getElementById("end-score").textContent = state.score;
+      document.getElementById("end-correct").textContent = `${state.correct}/${TOTAL_CARDS}`;
+      document.getElementById("end-combo").textContent = state.maxCombo;
+      showScreen("end-screen");
+    }
+
+    function openBoqModal() { document.getElementById("boq-modal").classList.remove("hidden"); }
+    function closeBoqModal() { document.getElementById("boq-modal").classList.add("hidden"); }
+  </script>
+</body>
+</html>
